@@ -1,1393 +1,2256 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN" data-world="crimson">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FOGWALKER</title>
-    <!-- 引入Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入Font Awesome -->
-    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#050608" id="meta-theme-color">
+    <title>FOGWALKER · 雾行者</title>
 
-    <!-- 配置Tailwind自定义颜色和字体 -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        accent: '#00c8ff',
-                        dark: '#050505',
-                        light: '#ffffff',
-                        red: '#ff0000'
-                    },
-                    fontFamily: {
-                        rounded: ['"Fredoka One"', 'cursive'],
-                        sans: ['Nunito', 'sans-serif'],
-                        mono: ['Nunito', 'monospace']
-                    },
-                    animation: {
-                        'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
-                        'pulse-soft': 'pulseSoft 4s infinite',
-                        'border-pulse': 'borderPulse 2s infinite'
-                    },
-                    keyframes: {
-                        fadeInUp: {
-                            '0%': { transform: 'translateY(10px)', opacity: '0' },
-                            '100%': { transform: 'translateY(0)', opacity: '1' }
-                        },
-                        pulseSoft: {
-                            '0%, 100%': { opacity: '1' },
-                            '50%': { opacity: '0.6' }
-                        },
-                        borderPulse: {
-                            '0%, 100%': { border- color: 'rgba(0, 200, 255, 0.5)' },
-                        '50%': { border- color: 'rgba(0, 200, 255, 0.9)' }
-                }
-            }
-        }
-            }
-        }
-    </script>
+    <!-- 动态电弧徽标 Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307080c'/%3E%3Cpath d='M36 6L16 36h15l-5 22 22-31H33z' fill='%23ff2a3c'/%3E%3C/svg%3E">
 
-    <!-- 自定义工具类 -->
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .text-shadow {
-                text-shadow: 0 0 15px rgba(0, 200, 255, 0.3);
-            }
-        }
-    </style>
+    <!-- 电影级几何展示字体 + 中文黑体/宋刻 + 等宽遥测字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@700;900&family=Outfit:wght@700;800;900&display=swap"
+        rel="stylesheet">
 
     <style>
-        /* 导入圆润字体 */
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
+        /* ==========================================================================
+           1. 三大动态视觉宇宙令牌 (01 绯蚀雷暴 / 02 极光幻雾 / 03 水墨惊蛰)
+           ========================================================================== */
+        :root,
+        [data-world="crimson"] {
+            --bg-void: #050609;
+            --text-main: #F4F6FA;
+            --text-dim: rgba(226, 232, 245, 0.58);
+            --accent: #FF2438;
+            --accent-rgb: 255, 36, 56;
+            --secondary: #70D6FF;
+            --secondary-rgb: 112, 214, 255;
+            --hud-line: rgba(255, 255, 255, 0.16);
+            --hud-bg: rgba(10, 12, 18, 0.48);
+            --glass-rgb: 8, 10, 16;
+            --title-glow: rgba(255, 255, 255, 0.32);
+            --accent-glow: rgba(255, 36, 56, 0.62);
+            --btn-text-hover: #050609;
+        }
 
-        /* 基础样式 */
+        [data-world="aurora"] {
+            --bg-void: #030914;
+            --text-main: #EEFCFF;
+            --text-dim: rgba(190, 238, 255, 0.60);
+            --accent: #00F2FE;
+            --accent-rgb: 0, 242, 254;
+            --secondary: #B537F2;
+            --secondary-rgb: 181, 55, 242;
+            --hud-line: rgba(0, 242, 254, 0.22);
+            --hud-bg: rgba(5, 16, 30, 0.48);
+            --glass-rgb: 4, 14, 26;
+            --title-glow: rgba(0, 242, 254, 0.35);
+            --accent-glow: rgba(0, 242, 254, 0.72);
+            --btn-text-hover: #030914;
+        }
+
+        [data-world="ink"] {
+            --bg-void: #E8E3D8;
+            --text-main: #121417;
+            --text-dim: rgba(20, 24, 30, 0.62);
+            --accent: #C91F28;
+            --accent-rgb: 201, 31, 40;
+            --secondary: #2B3038;
+            --secondary-rgb: 43, 48, 56;
+            --hud-line: rgba(18, 20, 23, 0.20);
+            --hud-bg: rgba(238, 233, 223, 0.56);
+            --glass-rgb: 235, 230, 219;
+            --title-glow: rgba(18, 20, 23, 0.18);
+            --accent-glow: rgba(201, 31, 40, 0.42);
+            --btn-text-hover: #F7F4ED;
+        }
+
+        /* ==========================================================================
+           2. 全屏沉浸式舞台重置
+           ========================================================================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
         body {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            max-width: 100vw;
             overflow: hidden;
-            background-color: #050505;
+            overscroll-behavior: none;
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: 'Outfit', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.8s ease, color 0.6s ease;
         }
 
-        /* 打字容器样式 */
-        .typing-container {
-            position: relative;
-            display: inline-block;
+        a,
+        button {
+            -webkit-user-drag: none;
+            touch-action: manipulation;
         }
 
-        /* 文字雾化效果 */
-        #typed-text {
-            opacity: 0.5;
-            text-shadow:
-                0 0 15px rgba(255, 255, 255, 0.3),
-                0 0 30px rgba(200, 200, 220, 0.2),
-                0 0 45px rgba(180, 180, 200, 0.15);
-            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
-            position: relative;
-            animation: textContainerGlow 8s ease-in-out infinite;
-            letter-spacing: 0.02em; /* 适度的字母间距 */
-        }
-
-        /* 整体文字容器发光效果 */
-        @keyframes textContainerGlow {
-            0%, 85%, 100% {
-                filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
-            }
-            3%, 7%, 12% {
-                filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8))
-                        drop-shadow(0 0 30px rgba(255, 255, 255, 0.4))
-                        drop-shadow(0 0 40px rgba(0, 200, 255, 0.3));
-            }
-        }
-
-        /* 红色文字特殊雾化效果 */
-        .text-red {
-            color: rgba(255, 0, 0, 0.6) !important;
-            text-shadow:
-                0 0 12px rgba(255, 0, 0, 0.3),
-                0 0 25px rgba(255, 100, 100, 0.2),
-                0 0 35px rgba(255, 150, 150, 0.15) !important;
-        }
-
-        /* 文字闪电特效 */
-        .text-lightning-effect {
-            position: relative;
-            display: inline-block;
-        }
-
-        .text-lightning-effect::before {
-            content: '';
-            position: absolute;
-            top: -20%;
-            left: -10%;
-            width: 120%;
-            height: 140%;
-            background: linear-gradient(45deg, 
-                transparent 0%, 
-                transparent 45%, 
-                rgba(255, 255, 255, 0.8) 50%, 
-                transparent 55%, 
-                transparent 100%);
-            opacity: 0;
-            transform: translateX(-100%) skewX(-20deg);
-            animation: textLightningFlash 4s ease-in-out infinite;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .text-lightning-effect::after {
-            content: '';
-            position: absolute;
-            top: -10%;
-            left: -5%;
-            width: 110%;
-            height: 120%;
-            background: linear-gradient(135deg, 
-                transparent 0%, 
-                transparent 40%, 
-                rgba(255, 255, 255, 0.6) 50%, 
-                transparent 60%, 
-                transparent 100%);
-            opacity: 0;
-            transform: translateX(100%) skewX(20deg);
-            animation: textLightningFlash 4s ease-in-out infinite;
-            animation-delay: 2s;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        /* 闪电划过动画 */
-        @keyframes textLightningFlash {
-            0% {
-                opacity: 0;
-                transform: translateX(-100%) skewX(-20deg);
-            }
-            1% {
-                opacity: 1;
-                transform: translateX(-80%) skewX(-20deg);
-            }
-            2% {
-                opacity: 0.9;
-                transform: translateX(-60%) skewX(-20deg);
-            }
-            3% {
-                opacity: 0.8;
-                transform: translateX(-40%) skewX(-20deg);
-            }
-            4% {
-                opacity: 0.7;
-                transform: translateX(-20%) skewX(-20deg);
-            }
-            5% {
-                opacity: 0.6;
-                transform: translateX(0%) skewX(-20deg);
-            }
-            6% {
-                opacity: 0.5;
-                transform: translateX(20%) skewX(-20deg);
-            }
-            7% {
-                opacity: 0.3;
-                transform: translateX(40%) skewX(-20deg);
-            }
-            8% {
-                opacity: 0.1;
-                transform: translateX(60%) skewX(-20deg);
-            }
-            9% {
-                opacity: 0;
-                transform: translateX(80%) skewX(-20deg);
-            }
-            10% {
-                opacity: 0;
-                transform: translateX(100%) skewX(-20deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translateX(100%) skewX(-20deg);
-            }
-        }
-
-        /* 文字电击效果 */
-        .text-electric {
-            animation: electricPulse 6s ease-in-out infinite;
-        }
-
-        @keyframes electricPulse {
-            0%, 90%, 100% {
-                text-shadow:
-                    0 0 15px rgba(255, 255, 255, 0.3),
-                    0 0 30px rgba(200, 200, 220, 0.2),
-                    0 0 45px rgba(180, 180, 200, 0.15);
-            }
-            2%, 6%, 10% {
-                text-shadow:
-                    0 0 25px rgba(255, 255, 255, 0.9),
-                    0 0 40px rgba(255, 255, 255, 0.6),
-                    0 0 55px rgba(255, 255, 255, 0.4),
-                    0 0 70px rgba(0, 200, 255, 0.3);
-            }
-        }
-
-        /* 红色文字电击效果 */
-        .text-red.text-electric {
-            animation: redElectricPulse 6s ease-in-out infinite;
-        }
-
-        @keyframes redElectricPulse {
-            0%, 90%, 100% {
-                text-shadow:
-                    0 0 12px rgba(255, 0, 0, 0.3),
-                    0 0 25px rgba(255, 100, 100, 0.2),
-                    0 0 35px rgba(255, 150, 150, 0.15);
-            }
-            2%, 6%, 10% {
-                text-shadow:
-                    0 0 20px rgba(255, 0, 0, 0.9),
-                    0 0 35px rgba(255, 0, 0, 0.7),
-                    0 0 50px rgba(255, 100, 100, 0.5),
-                    0 0 65px rgba(255, 255, 255, 0.3);
-            }
-        }
-
-        /* 优化后的雾气背景 - 使用CSS变量和transform3d优化性能 */
-        .fog-background {
+        /* 雷击瞬时微震与跃迁推进容器 */
+        #stage-viewport {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            will-change: transform;
-        }
-
-        /* 主雾气层 - 简化版本 */
-        .fog-layer-1 {
-            position: absolute;
-            top: -20%;
-            left: -20%;
-            width: 140%;
-            height: 140%;
-            background:
-                radial-gradient(circle at 30% 40%, rgba(200, 200, 220, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 70% 60%, rgba(180, 180, 200, 0.06) 0%, transparent 45%);
-            filter: blur(8px);
-            animation: fogDrift1 60s ease-in-out infinite;
-            will-change: transform;
-        }
-
-        .fog-layer-2 {
-            position: absolute;
-            top: -30%;
-            left: -30%;
-            width: 160%;
-            height: 160%;
-            background:
-                radial-gradient(circle at 20% 70%, rgba(190, 190, 210, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 80% 30%, rgba(170, 170, 190, 0.04) 0%, transparent 55%);
-            filter: blur(12px);
-            animation: fogDrift2 80s ease-in-out infinite;
-            will-change: transform;
-        }
-
-        /* 优化的动画 - 使用transform3d */
-        @keyframes fogDrift1 {
-            0% {
-                transform: translate3d(-2%, -1%, 0) rotate(0deg);
-            }
-
-            25% {
-                transform: translate3d(1%, -3%, 0) rotate(0.2deg);
-            }
-
-            50% {
-                transform: translate3d(3%, 1%, 0) rotate(-0.1deg);
-            }
-
-            75% {
-                transform: translate3d(-1%, 2%, 0) rotate(0.3deg);
-            }
-
-            100% {
-                transform: translate3d(-2%, -1%, 0) rotate(0deg);
-            }
-        }
-
-        @keyframes fogDrift2 {
-            0% {
-                transform: translate3d(0%, 0%, 0) rotate(0deg);
-            }
-
-            33% {
-                transform: translate3d(-2%, 1%, 0) rotate(0.1deg);
-            }
-
-            66% {
-                transform: translate3d(-4%, -1%, 0) rotate(-0.2deg);
-            }
-
-            100% {
-                transform: translate3d(-6%, 0%, 0) rotate(0deg);
-            }
-        }
-
-        /* 闪电效果 */
-        .lightning-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 4;
             overflow: hidden;
+            will-change: transform, filter;
+            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.65s ease;
         }
 
-        .lightning-bolt {
+        #stage-viewport.is-warping {
+            transform: scale(1.16);
+            filter: brightness(1.85) blur(4px);
+        }
+
+        /* 层 1：WebGL 实时体积流体云雾着色器画布 */
+        #gl-canvas {
             position: absolute;
-            width: 300px;
-            height: 400px;
-            opacity: 0;
-            will-change: transform, opacity;
-        }
-
-        .lightning-svg {
+            inset: 0;
             width: 100%;
             height: 100%;
-            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8)) 
-                    drop-shadow(0 0 12px rgba(255, 255, 255, 0.5))
-                    drop-shadow(0 0 18px rgba(255, 255, 255, 0.3));
+            z-index: 1;
+            display: block;
         }
 
-        .lightning-path {
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .lightning-main {
-            stroke: rgba(255, 255, 255, 0.95);
-            stroke-width: 2;
-        }
-
-        .lightning-glow {
-            stroke: rgba(255, 255, 255, 0.6);
-            stroke-width: 4;
-            opacity: 0.5;
-        }
-
-        .lightning-outer {
-            stroke: rgba(255, 255, 255, 0.3);
-            stroke-width: 6;
-            opacity: 0.3;
-        }
-
-        /* 闪电快速闪烁动画 */
-        @keyframes lightningStrike {
-            0% { opacity: 0; }
-            2% { opacity: 1; }
-            4% { opacity: 0.1; }
-            6% { opacity: 0.9; }
-            8% { opacity: 0.2; }
-            10% { opacity: 1; }
-            12% { opacity: 0.3; }
-            14% { opacity: 0.8; }
-            16% { opacity: 0.1; }
-            18% { opacity: 0.7; }
-            20% { opacity: 0; }
-            100% { opacity: 0; }
-        }
-
-        /* 短闪电动画 */
-        @keyframes quickFlash {
-            0% { opacity: 0; }
-            5% { opacity: 1; }
-            10% { opacity: 0.2; }
-            15% { opacity: 0.9; }
-            20% { opacity: 0; }
-            100% { opacity: 0; }
-        }
-
-        /* 微闪动画 */
-        @keyframes microFlash {
-            0% { opacity: 0; }
-            10% { opacity: 0.8; }
-            20% { opacity: 0.1; }
-            30% { opacity: 0.6; }
-            40% { opacity: 0; }
-            100% { opacity: 0; }
-        }
-
-        /* 大闪电样式 */
-        .lightning-mega {
+        /* 层 2：Canvas 2D 分形闪电 + 风暴余烬粒子 + 冲击波 */
+        #fx-canvas {
             position: absolute;
-            width: 300px;
-            height: 100vh;
-            opacity: 0;
-            will-change: transform, opacity;
-            z-index: 5;
-        }
-
-        .lightning-mega .lightning-svg {
+            inset: 0;
             width: 100%;
             height: 100%;
-            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) 
-                    drop-shadow(0 0 15px rgba(255, 255, 255, 0.6))
-                    drop-shadow(0 0 25px rgba(255, 255, 255, 0.3));
-        }
-
-        .lightning-mega .lightning-main {
-            stroke: rgba(255, 255, 255, 1);
-            stroke-width: 2;
-        }
-
-        .lightning-mega .lightning-glow {
-            stroke: rgba(255, 255, 255, 0.6);
-            stroke-width: 4;
-            opacity: 0.5;
-        }
-
-        .lightning-mega .lightning-outer {
-            stroke: rgba(255, 255, 255, 0.3);
-            stroke-width: 6;
-            opacity: 0.3;
-        }
-
-        /* 大闪电动画 */
-        @keyframes megaLightningStrike {
-            0% { opacity: 0; }
-            1% { opacity: 1; }
-            2% { opacity: 0.1; }
-            3% { opacity: 1; }
-            4% { opacity: 0.2; }
-            5% { opacity: 1; }
-            6% { opacity: 0.1; }
-            7% { opacity: 0.9; }
-            8% { opacity: 0.3; }
-            9% { opacity: 1; }
-            10% { opacity: 0.1; }
-            11% { opacity: 0.8; }
-            12% { opacity: 0.2; }
-            13% { opacity: 1; }
-            14% { opacity: 0.4; }
-            15% { opacity: 0.9; }
-            16% { opacity: 0.1; }
-            17% { opacity: 0.7; }
-            18% { opacity: 0.3; }
-            19% { opacity: 1; }
-            20% { opacity: 0; }
-            100% { opacity: 0; }
-        }
-
-        /* 边缘渐变遮罩 */
-        .fog-vignette {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, transparent 20%, rgba(5, 5, 5, 0.3) 80%);
+            z-index: 2;
             pointer-events: none;
+            display: block;
+        }
+
+        /* 层 3：电影暗角与扫描微纹理 */
+        .cinema-vignette {
+            position: absolute;
+            inset: 0;
             z-index: 3;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, transparent 28%, rgba(0, 0, 0, 0.52) 100%);
+            transition: opacity 0.8s ease;
         }
 
-        /* 移动端适配 */
+        [data-world="ink"] .cinema-vignette {
+            background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(25, 22, 18, 0.24) 100%);
+        }
+
+        .scanline-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            opacity: 0.045;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 2px,
+                rgba(255, 255, 255, 0.5) 3px,
+                transparent 4px
+            );
+        }
+
+        /* ==========================================================================
+           3. 动态呼吸边角取景框 (HUD Corner Brackets)
+           ========================================================================== */
+        .hud-corner {
+            position: fixed;
+            width: clamp(28px, 4.5vw, 56px);
+            height: clamp(28px, 4.5vw, 56px);
+            z-index: 12;
+            pointer-events: none;
+            transition: border-color 0.4s ease, transform 0.4s ease;
+        }
+
+        .hud-corner::before,
+        .hud-corner::after {
+            content: '';
+            position: absolute;
+            background: rgba(var(--accent-rgb), 0.65);
+            box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.5);
+            animation: cornerPulse 3.6s ease-in-out infinite;
+        }
+
+        .hud-corner.tl { top: calc(clamp(12px, 2.2vw, 28px) + env(safe-area-inset-top, 0px)); left: clamp(12px, 2.2vw, 28px); }
+        .hud-corner.tl::before { top: 0; left: 0; width: 100%; height: 1.5px; }
+        .hud-corner.tl::after { top: 0; left: 0; width: 1.5px; height: 100%; }
+
+        .hud-corner.tr { top: calc(clamp(12px, 2.2vw, 28px) + env(safe-area-inset-top, 0px)); right: clamp(12px, 2.2vw, 28px); opacity: 0.35; }
+        .hud-corner.tr::before { top: 0; right: 0; width: 45%; height: 1px; }
+        .hud-corner.tr::after { top: 0; right: 0; width: 1px; height: 45%; }
+
+        .hud-corner.bl { bottom: calc(clamp(12px, 2.2vw, 28px) + env(safe-area-inset-bottom, 0px)); left: clamp(12px, 2.2vw, 28px); opacity: 0.35; }
+        .hud-corner.bl::before { bottom: 0; left: 0; width: 45%; height: 1px; }
+        .hud-corner.bl::after { bottom: 0; left: 0; width: 1px; height: 45%; }
+
+        .hud-corner.br { bottom: calc(clamp(12px, 2.2vw, 28px) + env(safe-area-inset-bottom, 0px)); right: clamp(12px, 2.2vw, 28px); }
+        .hud-corner.br::before { bottom: 0; right: 0; width: 100%; height: 1.5px; }
+        .hud-corner.br::after { bottom: 0; right: 0; width: 1.5px; height: 100%; }
+
+        @keyframes cornerPulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.95; }
+        }
+
+        /* ==========================================================================
+           4. 顶部悬浮控制组件 (世界风格切换 + 频谱音乐球)
+           ========================================================================== */
+        .top-hud {
+            position: fixed;
+            top: calc(clamp(16px, 2.6vw, 34px) + env(safe-area-inset-top, 0px));
+            left: clamp(16px, 3.2vw, 44px);
+            right: clamp(16px, 3.2vw, 44px);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        /* 三大动态世界切换器 */
+        .world-switcher {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: var(--hud-bg);
+            border: 1px solid var(--hud-line);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .world-pill {
+            appearance: none;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .world-pill::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.45;
+            transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .world-pill:hover {
+            color: var(--text-main);
+        }
+
+        .world-pill.active {
+            color: var(--text-main);
+            background: rgba(var(--accent-rgb), 0.20);
+            box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.48);
+        }
+
+        .world-pill.active::before {
+            background: var(--accent);
+            opacity: 1;
+            transform: scale(1.25);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        /* 右上角律动声景球 */
+        .sound-orb {
+            pointer-events: auto;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--hud-bg);
+            border: 1px solid var(--hud-line);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .sound-orb:hover {
+            transform: scale(1.08);
+            border-color: rgba(var(--accent-rgb), 0.65);
+            box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.28);
+        }
+
+        .sound-orb.is-playing {
+            border-color: rgba(var(--accent-rgb), 0.65);
+            box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.25);
+        }
+
+        .sound-orb.is-playing::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid rgba(var(--accent-rgb), 0.35);
+            animation: orbRipple 2.4s ease-out infinite;
+        }
+
+        @keyframes orbRipple {
+            0% { transform: scale(0.92); opacity: 0.9; }
+            100% { transform: scale(1.38); opacity: 0; }
+        }
+
+        .orb-bars {
+            display: flex;
+            align-items: center;
+            gap: 2.5px;
+            height: 16px;
+        }
+
+        .orb-bars span {
+            width: 2.2px;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--text-dim);
+            transition: height 0.2s ease, background-color 0.3s ease;
+        }
+
+        .sound-orb.is-playing .orb-bars span {
+            background: var(--accent);
+            box-shadow: 0 0 6px var(--accent);
+        }
+
+        .sound-orb.is-playing .orb-bars span:nth-child(1) { animation: soundWave 0.75s ease-in-out infinite; }
+        .sound-orb.is-playing .orb-bars span:nth-child(2) { animation: soundWave 0.55s ease-in-out 0.15s infinite; }
+        .sound-orb.is-playing .orb-bars span:nth-child(3) { animation: soundWave 0.85s ease-in-out 0.05s infinite; }
+        .sound-orb.is-playing .orb-bars span:nth-child(4) { animation: soundWave 0.65s ease-in-out 0.22s infinite; }
+
+        @keyframes soundWave {
+            0%, 100% { height: 4px; }
+            50% { height: 16px; }
+        }
+
+        /* ==========================================================================
+           5. 舞台中央：动态粒子化/电弧变形标题与跃迁按钮
+           ========================================================================== */
+        .center-stage {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            max-width: 100vw;
+            overflow: hidden;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* 顶部微缩信号指示条 */
+        .signal-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.62rem, 1vw, 0.74rem);
+            letter-spacing: 0.32em;
+            color: var(--text-dim);
+            margin-bottom: clamp(16px, 2.8vh, 28px);
+            text-transform: uppercase;
+            opacity: 0;
+            animation: stageFadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+        }
+
+        .signal-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            animation: blinkSignal 1.8s ease-in-out infinite;
+        }
+
+        @keyframes blinkSignal {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.75); }
+        }
+
+        /* 主标题动态舞台 */
+        .kinetic-title-box {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            min-height: clamp(3.4rem, 11.5vw, 9.6rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: clamp(12px, 2.5vh, 26px);
+            perspective: 900px;
+        }
+
+        #kinetic-title {
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            flex-wrap: nowrap;
+            max-width: 100%;
+            font-size: clamp(1.5rem, 8.0vw, 7.8rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            will-change: transform, filter;
+            transition: filter 0.12s ease;
+        }
+
+        #kinetic-title.is-zh {
+            font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            letter-spacing: 0.14em;
+            font-size: clamp(1.95rem, 10.5vw, 7.4rem);
+        }
+
+        /* 雷暴强闪时标题整体被强光穿透 */
+        #kinetic-title.thunder-lit {
+            filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.9))
+                    drop-shadow(0 0 58px rgba(var(--accent-rgb), 0.75));
+        }
+
+        /* 单个动态字符 */
+        .k-char {
+            position: relative;
+            display: inline-block;
+            color: var(--text-main);
+            text-shadow:
+                0 0 18px var(--title-glow),
+                0 0 42px rgba(var(--secondary-rgb), 0.16);
+            will-change: transform, opacity, filter;
+            transition: color 0.4s ease;
+        }
+
+        .k-char.space-char {
+            width: 0.34em;
+        }
+
+        /* 浮动呼吸与电光扫掠 */
+        .k-char.is-settled {
+            animation: charFloat 4.2s ease-in-out infinite;
+            animation-delay: var(--float-delay, 0s);
+        }
+
+        @keyframes charFloat {
+            0%, 100% { transform: translate3d(0, 0px, 0); }
+            50% { transform: translate3d(0, -5px, 0); }
+        }
+
+        /* 字符表面流光斜扫 */
+        .k-char.is-settled::after {
+            content: attr(data-ch);
+            position: absolute;
+            inset: 0;
+            color: transparent;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                transparent 42%,
+                rgba(255, 255, 255, 0.92) 50%,
+                transparent 58%,
+                transparent 100%
+            );
+            background-size: 260% 100%;
+            background-position: 180% 0;
+            -webkit-background-clip: text;
+            background-clip: text;
+            pointer-events: none;
+            animation: sheenSweep 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            animation-delay: var(--sheen-delay, 0s);
+        }
+
+        @keyframes sheenSweep {
+            0%, 72% { background-position: 180% 0; opacity: 0; }
+            76% { opacity: 1; }
+            94% { background-position: -80% 0; opacity: 0.9; }
+            100% { background-position: -80% 0; opacity: 0; }
+        }
+
+        /* 核心高亮词：FOG / 雾 */
+        .k-char.is-accent {
+            color: var(--accent);
+            text-shadow:
+                0 0 16px var(--accent-glow),
+                0 0 38px rgba(var(--accent-rgb), 0.42),
+                0 0 70px rgba(var(--accent-rgb), 0.22);
+        }
+
+        .k-char.is-accent.is-settled {
+            animation: charFloat 4.2s ease-in-out infinite, accentFlicker 5.5s ease-in-out infinite;
+            animation-delay: var(--float-delay, 0s), var(--sheen-delay, 0.4s);
+        }
+
+        @keyframes accentFlicker {
+            0%, 88%, 94%, 100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+            90% {
+                opacity: 0.78;
+                filter: brightness(1.45) drop-shadow(3px 0 0 rgba(var(--secondary-rgb), 0.7));
+            }
+            92% {
+                opacity: 1;
+                filter: brightness(1.6) drop-shadow(-2px 0 0 rgba(var(--accent-rgb), 0.9));
+            }
+        }
+
+        /* 副标题动态呼吸字距 */
+        .subtitle-track {
+            font-family: 'Chakra Petch', 'JetBrains Mono', sans-serif;
+            font-size: clamp(0.74rem, 1.35vw, 0.96rem);
+            font-weight: 600;
+            letter-spacing: 0.38em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 0;
+            padding-left: 0.38em; /* 光学居中补偿字距 */
+            opacity: 0;
+            animation: stageFadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards,
+                       subtitlePulse 6s ease-in-out 1.8s infinite;
+        }
+
+        @keyframes subtitlePulse {
+            0%, 100% { opacity: 0.65; letter-spacing: 0.38em; }
+            50% { opacity: 0.95; letter-spacing: 0.43em; }
+        }
+
+        @keyframes spinLaser {
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes stageFadeUp {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           6. 底部轻量微缩雾化胶囊导航 (同心叠放，零网址暴露，低存在感融入雾境)
+           ========================================================================== */
+        .horizon-portal-anchor {
+            position: fixed;
+            left: 50%;
+            bottom: calc(clamp(18px, 3vh, 30px) + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            z-index: 45;
+            display: grid;
+            place-items: center;
+            pointer-events: none;
+            max-width: calc(100vw - 24px);
+        }
+
+        /* 待机态：无文字极简微光呼吸晶点 (与胶囊同心叠放，绝不偏移，不暴露任何网址) */
+        .portal-beacon {
+            grid-area: 1 / 1;
+            pointer-events: auto;
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            background: rgba(var(--glass-rgb), 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.42;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        [data-world="ink"] .portal-beacon {
+            border-color: rgba(18, 20, 23, 0.14);
+        }
+
+        .portal-beacon:hover {
+            opacity: 0.95;
+            border-color: rgba(var(--accent-rgb), 0.5);
+            box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.25);
+            transform: scale(1.12);
+        }
+
+        .beacon-diamond {
+            width: 5px;
+            height: 5px;
+            border-radius: 1px;
+            background: var(--accent);
+            transform: rotate(45deg);
+            box-shadow: 0 0 6px var(--accent);
+            animation: diamondSpin 4s ease-in-out infinite;
+        }
+
+        @keyframes diamondSpin {
+            0%, 100% { transform: rotate(45deg) scale(0.85); opacity: 0.65; }
+            50% { transform: rotate(225deg) scale(1.15); opacity: 1; }
+        }
+
+        body.portal-awake .portal-beacon {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.5);
+        }
+
+        /* 展开态：单行轻透流光微胶囊 (与信标同处 grid 1/1 正中叠放) */
+        .horizon-rift-console {
+            grid-area: 1 / 1;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate3d(0, 10px, 0) scale(0.94);
+            filter: blur(10px);
+            transition:
+                opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .horizon-rift-console.is-open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0);
+        }
+
+        /* 两侧极短雾化渐隐细丝 (仅 26px，轻柔过渡入雾) */
+        .horizon-wing {
+            width: 26px;
+            height: 1px;
+            pointer-events: none;
+            opacity: 0.38;
+        }
+
+        .horizon-wing.left {
+            background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.6));
+            margin-right: 6px;
+        }
+
+        .horizon-wing.right {
+            background: linear-gradient(270deg, transparent, rgba(var(--accent-rgb), 0.6));
+            margin-left: 6px;
+        }
+
+        /* 单行轻透雾玻璃胶囊本体 */
+        .rift-chassis {
+            position: relative;
+            height: 40px;
+            padding: 0 6px 0 13px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            background: rgba(var(--glass-rgb), 0.38);
+            border: 1px solid var(--hud-line);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+            overflow: hidden;
+            transition: border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .rift-chassis:hover {
+            background: rgba(var(--glass-rgb), 0.54);
+            border-color: rgba(var(--accent-rgb), 0.42);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.32), 0 0 20px rgba(var(--accent-rgb), 0.14);
+        }
+
+        /* 胶囊边缘微光掠影 */
+        .rift-chassis::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -60%;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.09) 50%,
+                transparent 100%
+            );
+            pointer-events: none;
+            animation: capsuleSheen 5.5s ease-in-out infinite;
+        }
+
+        @keyframes capsuleSheen {
+            0%, 65% { left: -60%; }
+            100% { left: 130%; }
+        }
+
+        /* 底部 1px 极细呼吸进度丝 */
+        .rift-cycle-bar {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 1px;
+            width: 0%;
+            background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.75), transparent);
+            pointer-events: none;
+        }
+
+        .horizon-rift-console.is-open .rift-cycle-bar {
+            animation: cycleDeplete 18s linear forwards;
+        }
+
+        @keyframes cycleDeplete {
+            0% { width: 76%; opacity: 0.75; }
+            100% { width: 0%; opacity: 0.15; }
+        }
+
+        /* 左侧 16px 微型旋转罗盘星环 */
+        .rift-gyro {
+            width: 16px;
+            height: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .rift-gyro svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .gyro-mid {
+            transform-origin: 12px 12px;
+            animation: gyroCCW 7s linear infinite;
+            stroke: var(--accent);
+            opacity: 0.85;
+        }
+
+        .gyro-core {
+            transform-origin: 12px 12px;
+            fill: var(--accent);
+            animation: corePulse 2.2s ease-in-out infinite;
+        }
+
+        @keyframes gyroCCW { 100% { transform: rotate(-360deg); } }
+        @keyframes corePulse {
+            0%, 100% { transform: scale(0.82) rotate(45deg); opacity: 0.7; }
+            50% { transform: scale(1.12) rotate(45deg); opacity: 1; }
+        }
+
+        /* 中央单行精炼提示文案 */
+        .drawer-desc {
+            font-size: 0.76rem;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+            line-height: 1;
+            transition: color 0.3s ease;
+        }
+
+        .rift-chassis:hover .drawer-desc {
+            color: var(--text-main);
+        }
+
+        .drawer-desc .accent-inline {
+            color: var(--accent);
+            font-weight: 700;
+            text-shadow: 0 0 8px var(--accent-glow);
+            padding: 0 1px;
+        }
+
+        /* 右侧紧凑操作区：小巧胶囊按钮 + 极简关闭圆点 */
+        .rift-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .rift-launch-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 999px;
+            font-family: 'Chakra Petch', 'Noto Sans SC', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            color: var(--text-main);
+            background: rgba(var(--accent-rgb), 0.18);
+            border: 1px solid rgba(var(--accent-rgb), 0.45);
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+
+        .rift-launch-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--btn-text-hover);
+            box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.48);
+            transform: translateY(-0.5px);
+        }
+
+        .launch-arrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            line-height: 1;
+            transition: transform 0.25s ease;
+        }
+
+        .rift-launch-btn:hover .launch-arrow {
+            transform: translate(1.5px, -1.5px);
+        }
+
+        /* 极简微缩关闭点 */
+        .rift-stay-btn {
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.55;
+            transition: opacity 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .rift-stay-btn:hover {
+            opacity: 1;
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        [data-world="ink"] .rift-stay-btn:hover {
+            background: rgba(18, 20, 23, 0.08);
+        }
+
+        .rift-stay-btn svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            fill: none;
+        }
+
+        /* ==========================================================================
+           7. 移动端与超窄视口精准自适应
+           ========================================================================== */
         @media (max-width: 640px) {
-
-            .fixed.top-4.left-4,
-            .fixed.bottom-4.right-4 {
-                width: 12px;
-                height: 12px;
+            .world-pill {
+                padding: 5px 9px;
+                font-size: 0.64rem;
+                letter-spacing: 0.04em;
             }
 
-            /* 移动端减少动画复杂度 */
-            .fog-layer-1,
-            .fog-layer-2 {
-                filter: blur(6px);
+            .world-pill .world-num {
+                display: none;
             }
 
-            /* 移动端闪电线条 */
-            .lightning-main {
-                stroke-width: 1.5;
+            .sound-orb {
+                width: 38px;
+                height: 38px;
             }
 
-            .lightning-glow {
-                stroke: rgba(255, 255, 255, 0.5);
-                stroke-width: 3;
-                opacity: 0.4;
+            .signal-tag {
+                font-size: clamp(0.54rem, 2.3vw, 0.64rem);
+                letter-spacing: 0.16em;
+                gap: 7px;
+                max-width: 92vw;
             }
 
-            .lightning-outer {
-                stroke: rgba(255, 255, 255, 0.2);
-                stroke-width: 4;
-                opacity: 0.2;
+            .subtitle-track {
+                font-size: clamp(0.56rem, 2.5vw, 0.68rem);
+                letter-spacing: 0.18em;
+                padding-left: 0.18em;
+                max-width: 92vw;
             }
 
-            .lightning-mega .lightning-main {
-                stroke-width: 1.5;
+            @keyframes subtitlePulse {
+                0%, 100% { opacity: 0.65; letter-spacing: 0.18em; }
+                50% { opacity: 0.95; letter-spacing: 0.21em; }
             }
 
-            .lightning-mega .lightning-glow {
-                stroke: rgba(255, 255, 255, 0.5);
-                stroke-width: 3;
-                opacity: 0.4;
+            .bottom-telemetry {
+                display: none;
             }
 
-            .lightning-mega .lightning-outer {
-                stroke: rgba(255, 255, 255, 0.2);
-                stroke-width: 4;
-                opacity: 0.2;
+            .horizon-portal-anchor {
+                bottom: calc(16px + env(safe-area-inset-bottom, 0px));
             }
 
-            /* 移动端光晕效果更细腻 */
-            .lightning-svg {
-                filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.7)) 
-                        drop-shadow(0 0 6px rgba(255, 255, 255, 0.4))
-                        drop-shadow(0 0 9px rgba(255, 255, 255, 0.2));
+            .horizon-wing {
+                display: none;
             }
 
-            .lightning-mega .lightning-svg {
-                filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) 
-                        drop-shadow(0 0 8px rgba(255, 255, 255, 0.5))
-                        drop-shadow(0 0 12px rgba(255, 255, 255, 0.2));
+            .rift-chassis {
+                max-width: calc(100vw - 24px);
+                height: 36px;
+                padding: 0 5px 0 11px;
+                gap: 8px;
             }
-        }
 
-        /* 减少动画在低性能设备上的影响 */
-        @media (prefers-reduced-motion: reduce) {
+            .drawer-desc {
+                font-size: 0.71rem;
+                letter-spacing: 0.02em;
+                max-width: calc(100vw - 132px);
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
 
-            .fog-layer-1,
-            .fog-layer-2,
-            .lightning-bolt {
-                animation-duration: 120s;
+            .rift-launch-btn {
+                height: 26px;
+                padding: 0 10px;
+                font-size: 0.68rem;
             }
         }
 
-        /* 音乐提示动画 */
-        @keyframes fadeInOut {
-            0% {
-                opacity: 0;
-                transform: translateY(-10px);
+        @media (max-height: 480px) {
+            .signal-tag {
+                margin-bottom: 6px;
             }
 
-            20% {
-                opacity: 1;
-                transform: translateY(0);
+            .kinetic-title-box {
+                min-height: 3rem;
+                margin-bottom: 6px;
             }
 
-            80% {
-                opacity: 1;
-                transform: translateY(0);
+            #kinetic-title {
+                font-size: clamp(1.9rem, 5.6vw, 3.4rem);
             }
 
-            100% {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-        }
-
-        /* 提示框红色光晕效果 */
-        @keyframes redGlow {
-
-            0%,
-            100% {
-                box-shadow: 0 -8px 32px rgba(255, 0, 0, 0.1), 0 0 20px rgba(255, 0, 0, 0.05);
-            }
-
-            50% {
-                box-shadow: 0 -8px 32px rgba(255, 0, 0, 0.2), 0 0 30px rgba(255, 0, 0, 0.1);
-            }
-        }
-
-        /* 提示框边框脉冲效果 */
-        @keyframes borderPulse {
-
-            0%,
-            100% {
-                border-top-color: rgba(255, 0, 0, 0.4);
-            }
-
-            50% {
-                border-top-color: rgba(255, 0, 0, 0.7);
+            .horizon-portal-anchor {
+                bottom: 10px;
             }
         }
     </style>
 </head>
 
-<body class="font-sans text-light min-h-screen flex items-center justify-center relative p-4">
-    <!-- 优化后的雾气背景 -->
-    <div class="fog-background">
-        <div class="fog-layer-1"></div>
-        <div class="fog-layer-2"></div>
-    </div>
-
-    <!-- 边缘渐变 -->
-    <div class="fog-vignette"></div>
-
-    <!-- 闪电效果 -->
-    <div class="lightning-container" id="lightning-container"></div>
-
-    <!-- 角落装饰元素 -->
-    <div class="fixed top-4 left-4 w-12 md:w-16 h-12 md:h-16 border-t-2 border-l-2 border-accent/30"></div>
-    <div class="fixed bottom-4 right-4 w-12 md:w-16 h-12 md:h-16 border-b-2 border-r-2 border-accent/30"></div>
-
-    <!-- 隐藏的背景音乐 -->
+<body>
+    <!-- 背景音频（保留原有双源，同时内置 Web Audio 风暴合成音景作为无缝兜底） -->
     <audio id="background-music" loop preload="auto" style="display: none;">
         <source src="https://cdn.pixabay.com/audio/2025/03/19/audio_56ae1dae5f.mp3" type="audio/mpeg">
-        <!-- 备用音乐链接 -->
         <source
             src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Creative_Commons/Chad_Crouch/Arps/Chad_Crouch_-_Shipping_Lanes.mp3"
             type="audio/mpeg">
     </audio>
 
-    <!-- 音乐控制按钮 -->
-    <div id="music-control" style="
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        z-index: 1000;
-        width: 40px;
-        height: 40px;
-        background: rgba(160, 160, 160, 0.15);
-        border: 1px solid rgba(180, 180, 180, 0.3);
-        border-radius: 50%;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-        backdrop-filter: blur(10px);
-    " title="点击控制音乐">
-        <i id="music-icon" class="fa fa-volume-up" style="color: #b0b0b0; font-size: 16px;"></i>
+    <!-- 全屏动态视口舞台 -->
+    <div id="stage-viewport">
+        <canvas id="gl-canvas" aria-hidden="true"></canvas>
+        <canvas id="fx-canvas" aria-hidden="true"></canvas>
+        <div class="cinema-vignette" aria-hidden="true"></div>
+        <div class="scanline-overlay" aria-hidden="true"></div>
     </div>
 
-    <!-- 主内容 -->
-    <div class="relative z-10 text-center max-w-full mx-auto">
-        <!-- 标题区域 -->
-        <div class="mb-6 overflow-visible">
-            <div class="typing-container">
-                <div id="typed-text"
-                    class="text-[clamp(2rem,8vw,7rem)] font-rounded font-bold text-white text-shadow leading-none inline-block">
+    <!-- 四角动态呼吸取景器 -->
+    <div class="hud-corner tl" aria-hidden="true"></div>
+    <div class="hud-corner tr" aria-hidden="true"></div>
+    <div class="hud-corner bl" aria-hidden="true"></div>
+    <div class="hud-corner br" aria-hidden="true"></div>
+
+    <!-- 顶部控制：三种大相径庭的动态世界风格 + 律动声景球 -->
+    <header class="top-hud">
+        <nav class="world-switcher" aria-label="视觉风格切换">
+            <button type="button" class="world-pill active" data-target-world="crimson" title="绯蚀雷暴 · Crimson Storm">
+                <span class="world-num">01</span><span>绯蚀</span>
+            </button>
+            <button type="button" class="world-pill" data-target-world="aurora" title="极光幻雾 · Cyber Aurora">
+                <span class="world-num">02</span><span>极光</span>
+            </button>
+            <button type="button" class="world-pill" data-target-world="ink" title="水墨惊蛰 · Ink Tempest">
+                <span class="world-num">03</span><span>惊蛰</span>
+            </button>
+        </nav>
+
+        <button type="button" class="sound-orb" id="music-control" title="切换环境声景" aria-label="切换背景音乐">
+            <span class="orb-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+            </span>
+        </button>
+    </header>
+
+    <!-- 中央纯粹动态标题舞台 -->
+    <main class="center-stage">
+        <div class="kinetic-title-box">
+            <h1 id="kinetic-title" aria-label="I'M FOGWALKER / 我是雾行者"></h1>
+        </div>
+
+        <p class="subtitle-track">EXPLORING DIGITAL FRONTIERS</p>
+    </main>
+
+    <!-- 底部轻量微缩雾化胶囊导航 (不暴露任何网址) -->
+    <div class="horizon-portal-anchor">
+        <!-- 待机态：无文字正中呼吸晶点 -->
+        <button type="button" class="portal-beacon" id="portal-beacon" title="展开导航" aria-label="展开导航">
+            <span class="beacon-diamond" aria-hidden="true"></span>
+        </button>
+
+        <!-- 展开态单行轻透胶囊 -->
+        <aside class="horizon-rift-console" id="navigation-prompt" role="dialog" aria-live="polite">
+            <span class="horizon-wing left" aria-hidden="true"></span>
+
+            <div class="rift-chassis">
+                <span class="rift-cycle-bar" id="rift-cycle-bar" aria-hidden="true"></span>
+
+                <span class="rift-gyro" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle class="gyro-mid" cx="12" cy="12" r="9.5" stroke-width="1.3" stroke-dasharray="14 7" />
+                        <rect class="gyro-core" x="9.5" y="9.5" width="5" height="5" rx="0.8" />
+                    </svg>
+                </span>
+
+                <p class="drawer-desc" id="drawer-desc">
+                    探索迷雾彼岸 · 前往 <span class="accent-inline">雾</span>行者博客
+                </p>
+
+                <div class="rift-actions">
+                    <button type="button" class="rift-launch-btn" id="confirm-nav">
+                        <span id="confirm-nav-text">进入</span>
+                        <span class="launch-arrow" aria-hidden="true">↗</span>
+                    </button>
+                    <button type="button" class="rift-stay-btn" id="cancel-nav" title="收起" aria-label="收起导航">
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+                        </svg>
+                    </button>
                 </div>
             </div>
-        </div>
 
-        <!-- 简短描述 -->
-        <p class="text-gray-400 uppercase tracking-widest text-xs sm:text-sm mb-8 md:mb-12 opacity-0 animate-fade-in-up"
-            style="animation-delay: 2.8s;">
-            EXPLORING DIGITAL FRONTIERS
-        </p>
-
-        <!-- 互动按钮 -->
-        <div class="opacity-0 animate-fade-in-up" style="animation-delay: 3.2s;">
-            <button id="enter-button"
-                class="group relative px-6 py-3 sm:px-8 sm:py-3 border border-accent/50 text-accent uppercase tracking-wider text-sm hover:bg-accent hover:text-dark transition-all duration-300 overflow-hidden">
-                <span class="relative z-10 flex items-center justify-center">
-                    ENTER
-                    <i class="fa fa-chevron-right ml-2 group-hover:ml-3 transition-all"></i>
-                </span>
-                <span
-                    class="absolute inset-0 w-0 h-full bg-accent/10 group-hover:w-full transition-all duration-300"></span>
-            </button>
-        </div>
+            <span class="horizon-wing right" aria-hidden="true"></span>
+        </aside>
     </div>
 
     <script>
-        // 频繁不规则闪电效果
-        function createLightningEffect() {
-            const lightningContainer = document.getElementById('lightning-container');
-            let activeCount = 0; // 跟踪活跃的闪电数量
-            const maxActive = 3; // 最大同时活跃闪电数
-            
-            // 生成从顶部劈下来的大闪电路径
-            function generateMegaLightningPath() {
-                const points = [];
-                
-                // 从顶部开始
-                const startX = 40 + Math.random() * 70; // 40-110
-                const startY = 0; // 从最顶部开始
-                
-                points.push([startX, startY]);
-                
-                let currentX = startX;
-                let currentY = startY;
-                
-                // 更多段数，从顶到底
-                const segments = 12 + Math.floor(Math.random() * 8); // 12-19个段
-                const totalHeight = 100; // 全屏高度
-                
-                for (let i = 1; i < segments; i++) {
-                    const progress = i / segments;
-                    const targetY = totalHeight * progress;
-                    
-                    // 大幅度的锯齿变化
-                    const xChange = (Math.random() - 0.5) * 80; // 更大的横向变化
-                    currentX = Math.max(10, Math.min(140, currentX + xChange));
-                    currentY = targetY;
-                    
-                    points.push([currentX, currentY]);
-                }
-                
-                // 添加多个分支
-                const branchCount = 2 + Math.floor(Math.random() * 3); // 2-4个分支
-                for (let b = 0; b < branchCount; b++) {
-                    const branchPoint = Math.floor(segments * 0.2) + Math.floor(Math.random() * Math.floor(segments * 0.6));
-                    if (branchPoint < points.length) {
-                        const branchX = points[branchPoint][0] + (Math.random() - 0.5) * 60;
-                        const branchY = points[branchPoint][1] + 5 + Math.random() * 15;
-                        points.splice(branchPoint + 1, 0, [branchX, branchY]);
-                    }
-                }
-                
-                // 生成SVG路径字符串
-                let pathString = `M ${points[0][0]} ${points[0][1]}`;
-                for (let i = 1; i < points.length; i++) {
-                    pathString += ` L ${points[i][0]} ${points[i][1]}`;
-                }
-                
-                return pathString;
-            }
+        (() => {
+            'use strict';
 
-            // 生成不规则闪电路径 - 更长的路径
-            function generateRandomLightningPath() {
-                const points = [];
-                
-                // 随机起始位置 (不一定从顶部)
-                const startX = 15 + Math.random() * 90; // 15-105 (更宽范围)
-                const startY = Math.random() * 25; // 0-25 (稍微降低起始点)
-                
-                points.push([startX, startY]);
-                
-                let currentX = startX;
-                let currentY = startY;
-                
-                // 增加段数，让闪电更长 - 再增加50%
-                const segments = 10 + Math.floor(Math.random() * 10); // 10-19个段 (更多段)
-                const pathLength = 120 + Math.random() * 150; // 路径长度 120-270 (增加50%)
-                
-                for (let i = 1; i < segments; i++) {
-                    const progress = i / segments;
-                    
-                    // 不规则的方向变化 - 增加变化幅度
-                    const xChange = (Math.random() - 0.5) * 70; // 更大横向变化
-                    const yChange = (pathLength / segments) * (0.6 + Math.random() * 0.8); // 更大纵向变化
-                    
-                    currentX = Math.max(5, Math.min(145, currentX + xChange));
-                    currentY = Math.min(140, currentY + yChange); // 增加Y范围
-                    
-                    points.push([currentX, currentY]);
-                }
-                
-                // 添加更多随机的分支点
-                if (Math.random() < 0.7) { // 70%概率添加分支 (增加)
-                    const branchPoint = Math.floor(segments * 0.2) + Math.floor(Math.random() * Math.floor(segments * 0.6));
-                    const branchX = points[branchPoint][0] + (Math.random() - 0.5) * 50; // 更大分支变化
-                    const branchY = points[branchPoint][1] + 8 + Math.random() * 25; // 更大分支长度
-                    
-                    // 在分支点后插入分支
-                    points.splice(branchPoint + 1, 0, [branchX, branchY]);
-                }
+            const BLOG_URL = 'https://hi.imfog.com';
 
-                // 添加第二个分支的可能性
-                if (Math.random() < 0.4) { // 40%概率添加第二个分支
-                    const branchPoint = Math.floor(segments * 0.5) + Math.floor(Math.random() * Math.floor(segments * 0.3));
-                    if (branchPoint < points.length) {
-                        const branchX = points[branchPoint][0] + (Math.random() - 0.5) * 45;
-                        const branchY = points[branchPoint][1] + 6 + Math.random() * 20;
-                        points.splice(branchPoint + 1, 0, [branchX, branchY]);
-                    }
-                }
-                
-                // 生成SVG路径字符串
-                let pathString = `M ${points[0][0]} ${points[0][1]}`;
-                for (let i = 1; i < points.length; i++) {
-                    pathString += ` L ${points[i][0]} ${points[i][1]}`;
-                }
-                
-                return pathString;
-            }
-            
-            // 创建大闪电 - 从顶部劈下来
-            function createMegaLightning() {
-                const lightningBolt = document.createElement('div');
-                lightningBolt.className = 'lightning-mega';
-                
-                // 随机水平位置，但更居中
-                const leftPosition = Math.random() * 60 + 20; // 20% - 80%
-                lightningBolt.style.left = leftPosition + '%';
-                lightningBolt.style.top = '0';
-                
-                // 创建SVG
-                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                svg.setAttribute('class', 'lightning-svg');
-                svg.setAttribute('viewBox', '0 0 150 100');
-                svg.setAttribute('preserveAspectRatio', 'none');
-                
-                // 生成大闪电路径
-                const pathData = generateMegaLightningPath();
-                
-                // 创建三层效果
-                const outerPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                outerPath.setAttribute('d', pathData);
-                outerPath.setAttribute('class', 'lightning-path lightning-outer');
-                
-                const glowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                glowPath.setAttribute('d', pathData);
-                glowPath.setAttribute('class', 'lightning-path lightning-glow');
-                
-                const mainPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                mainPath.setAttribute('d', pathData);
-                mainPath.setAttribute('class', 'lightning-path lightning-main');
-                
-                svg.appendChild(outerPath);
-                svg.appendChild(glowPath);
-                svg.appendChild(mainPath);
-                lightningBolt.appendChild(svg);
-                
-                // 设置大闪电动画
-                lightningBolt.style.animation = 'megaLightningStrike 4s ease-in-out';
-                
-                lightningContainer.appendChild(lightningBolt);
-                
-                // 4秒后清理
-                setTimeout(() => {
-                    if (lightningBolt.parentNode) {
-                        lightningBolt.parentNode.removeChild(lightningBolt);
-                    }
-                }, 4000);
-            }
-
-            // 创建单个闪电
-            function createLightningStrike(animationType = 'lightningStrike') {
-                if (activeCount >= maxActive) return; // 防止过多闪电
-                
-                activeCount++;
-                
-                const lightningBolt = document.createElement('div');
-                lightningBolt.className = 'lightning-bolt';
-                
-                // 随机位置和大小
-                const leftPosition = Math.random() * 65 + 5; // 5% - 70%
-                const topPosition = Math.random() * 50 + 5; // 5% - 55%
-                const scale = 0.5 + Math.random() * 0.7; // 0.5-1.2倍大小
-                
-                lightningBolt.style.left = leftPosition + '%';
-                lightningBolt.style.top = topPosition + '%';
-                lightningBolt.style.transform = `scale(${scale}) rotate(${(Math.random() - 0.5) * 30}deg)`;
-                
-                // 创建SVG
-                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                svg.setAttribute('class', 'lightning-svg');
-                svg.setAttribute('viewBox', '0 0 150 120');
-                
-                // 生成随机闪电路径
-                const pathData = generateRandomLightningPath();
-                
-                // 创建三层效果
-                const outerPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                outerPath.setAttribute('d', pathData);
-                outerPath.setAttribute('class', 'lightning-path lightning-outer');
-                
-                const glowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                glowPath.setAttribute('d', pathData);
-                glowPath.setAttribute('class', 'lightning-path lightning-glow');
-                
-                const mainPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                mainPath.setAttribute('d', pathData);
-                mainPath.setAttribute('class', 'lightning-path lightning-main');
-                
-                svg.appendChild(outerPath);
-                svg.appendChild(glowPath);
-                svg.appendChild(mainPath);
-                lightningBolt.appendChild(svg);
-                
-                // 随机选择动画类型
-                const animations = ['lightningStrike', 'quickFlash', 'microFlash'];
-                const selectedAnimation = animations[Math.floor(Math.random() * animations.length)];
-                const duration = selectedAnimation === 'microFlash' ? 0.8 : 
-                               selectedAnimation === 'quickFlash' ? 1.2 : 2;
-                
-                lightningBolt.style.animation = `${selectedAnimation} ${duration}s ease-in-out`;
-                
-                lightningContainer.appendChild(lightningBolt);
-                
-                // 动画结束后清理
-                setTimeout(() => {
-                    if (lightningBolt.parentNode) {
-                        lightningBolt.parentNode.removeChild(lightningBolt);
-                    }
-                    activeCount--;
-                }, duration * 1000);
-            }
-            
-            // 创建闪电群 - 短时间内多个闪电
-            function createLightningCluster() {
-                const clusterSize = 2 + Math.floor(Math.random() * 3); // 2-4个闪电
-                for (let i = 0; i < clusterSize; i++) {
-                    setTimeout(() => {
-                        createLightningStrike();
-                    }, i * (100 + Math.random() * 200)); // 100-300ms间隔
-                }
-            }
-            
-            // 初始延迟后开始
-            setTimeout(() => {
-                createLightningStrike();
-            }, 1000);
-            
-            // 主要闪电生成器 - 更频繁
-            setInterval(() => {
-                const rand = Math.random();
-                if (rand < 0.4) { // 40%概率单个闪电
-                    createLightningStrike();
-                } else if (rand < 0.6) { // 20%概率闪电群
-                    createLightningCluster();
-                } else if (rand < 0.68) { // 8%概率大闪电 (新增)
-                    createMegaLightning();
-                }
-            }, 1500); // 每1.5秒检查一次
-            
-            // 额外的随机闪电 - 增加频率
-            setInterval(() => {
-                if (Math.random() < 0.3) { // 30%概率
-                    createLightningStrike('microFlash');
-                }
-            }, 800); // 每0.8秒检查一次
-
-            // 大闪电生成器 - 震撼的天霹雳效果
-            setInterval(() => {
-                if (Math.random() < 0.35) { // 35%概率生成大闪电 (增加)
-                    createMegaLightning();
-                }
-            }, 5000); // 每5秒检查一次 (更频繁)
-
-            // 额外的大闪电生成器
-            setInterval(() => {
-                if (Math.random() < 0.25) { // 25%概率
-                    createMegaLightning();
-                }
-            }, 7000); // 每7秒检查一次
-
-            // 偶尔的超级闪电 - 连续闪电效果
-            setInterval(() => {
-                if (Math.random() < 0.15) { // 15%概率 (增加)
-                    createMegaLightning();
-                    // 连续两个大闪电，增强效果
-                    setTimeout(() => {
-                        if (Math.random() < 0.7) { // 70%概率第二个 (增加)
-                            createMegaLightning();
-                        }
-                    }, 200 + Math.random() * 400);
-                }
-            }, 10000); // 每10秒检查一次 (更频繁)
-        }
-
-        // 优化的打字效果 - 使用requestAnimationFrame
-        document.addEventListener('DOMContentLoaded', function () {
-            // 创建闪电效果
-            createLightningEffect();
-
-            const englishSegments = [
-                "I'M ",
-                { content: "FOG", color: "text-red" },
-                "WALKER"
-            ];
-
-            const chineseSegments = [
-                "我是",
-                { content: "雾", color: "text-red" },
-                "行者"
-            ];
-
-            const typedElement = document.getElementById('typed-text');
-            let segmentIndex = 0;
-            let charIndex = 0;
-            let isEnglishPhase = true;
-            const displayDuration = 2500;
-            let animationId;
-
-            // 使用更稳定的打字速度
-            function getTypingDelay() {
-                return 100; // 固定延迟，避免随机性导致的不稳定
-            }
-
-            function typeCharacter() {
-                const currentSegments = isEnglishPhase ? englishSegments : chineseSegments;
-
-                if (segmentIndex < currentSegments.length) {
-                    const currentSegment = currentSegments[segmentIndex];
-
-                    if (typeof currentSegment === 'string') {
-                        if (charIndex < currentSegment.length) {
-                            const char = currentSegment.charAt(charIndex);
-                            const span = document.createElement('span');
-                            span.className = 'text-lightning-effect text-electric';
-                            span.textContent = char;
-                            
-                            // 为空格添加特殊样式
-                            if (char === ' ') {
-                                span.style.minWidth = '0.3em'; // 减少空格宽度
-                                span.style.display = 'inline-block';
-                            }
-                            
-                            span.style.opacity = '0';
-                            span.style.transform = 'translateY(3px)';
-                            span.style.transition = 'all 0.15s ease-out';
-                            typedElement.appendChild(span);
-
-                            // 使用requestAnimationFrame优化动画
-                            requestAnimationFrame(() => {
-                                span.style.opacity = '1';
-                                span.style.transform = 'translateY(0)';
-                            });
-
-                            charIndex++;
-                            setTimeout(typeCharacter, getTypingDelay());
-                        } else {
-                            segmentIndex++;
-                            charIndex = 0;
-                            setTimeout(typeCharacter, getTypingDelay() + 30);
-                        }
-                    } else {
-                        if (charIndex < currentSegment.content.length) {
-                            const char = currentSegment.content.charAt(charIndex);
-                            const span = document.createElement('span');
-                            span.className = `${currentSegment.color} font-rounded text-lightning-effect text-electric`;
-                            span.textContent = char;
-                            span.style.opacity = '0';
-                            span.style.transform = 'translateY(3px)';
-                            span.style.transition = 'all 0.15s ease-out';
-                            typedElement.appendChild(span);
-
-                            requestAnimationFrame(() => {
-                                span.style.opacity = '1';
-                                span.style.transform = 'translateY(0)';
-                            });
-
-                            charIndex++;
-                            setTimeout(typeCharacter, getTypingDelay());
-                        } else {
-                            segmentIndex++;
-                            charIndex = 0;
-                            setTimeout(typeCharacter, getTypingDelay() + 30);
-                        }
-                    }
-                } else {
-                    // 显示完成后切换
-                    setTimeout(() => {
-                        typedElement.style.transition = 'opacity 0.4s ease-in-out, transform 0.4s ease-in-out';
-                        typedElement.style.opacity = '0';
-                        typedElement.style.transform = 'translateY(-8px)';
-
-                        setTimeout(() => {
-                            typedElement.innerHTML = '';
-                            typedElement.style.opacity = '0.5';
-                            typedElement.style.transform = 'translateY(0)';
-
-                            isEnglishPhase = !isEnglishPhase;
-                            segmentIndex = 0;
-                            charIndex = 0;
-
-                            setTimeout(typeCharacter, 400);
-                        }, 400);
-                    }, displayDuration);
-                }
-            }
-
-            setTimeout(() => {
-                typeCharacter();
-            }, 600);
-        });
-        // 创建交互式提示框 - 支持中英文切换
-        function showNavigationPrompt() {
-            const language = isChinesePrompt ? 'zh' : 'en';
-            console.log(`显示${language === 'zh' ? '中文' : '英文'}导航提示框`);
-
-            const promptContainer = document.createElement('div');
-            promptContainer.id = 'navigation-prompt';
-            promptContainer.style.cssText = `
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                z-index: 9999;
-                transform: translateY(100%);
-                transition: transform 0.5s ease-out;
-                background: rgba(5, 5, 5, 0.95);
-                backdrop-filter: blur(15px);
-                border-top: 2px solid rgba(255, 0, 0, 0.4);
-                padding: 24px;
-                box-shadow: 0 -8px 32px rgba(255, 0, 0, 0.1);
-                animation: redGlow 3s ease-in-out infinite, borderPulse 2s ease-in-out infinite;
-            `;
-
-            // 中英文内容配置
-            const content = {
-                zh: {
-                    title: "准备进入新世界？",
-                    description: "点击确认将在新标签页中打开 <span style=\"color: rgba(255, 0, 0, 0.8); text-shadow: 0 0 8px rgba(255, 0, 0, 0.3);\">雾</span>行者 的博客",
-                    cancelBtn: "取消",
-                    confirmBtn: "确认打开"
+            /* ======================================================================
+               1. 三大动态宇宙调色盘定义 (供 WebGL 体积云与 Canvas 分形闪电实时插值)
+               ====================================================================== */
+            const WORLDS = {
+                crimson: {
+                    metaColor: '#050609',
+                    bg: [0.020, 0.024, 0.036],
+                    cloudDark: [0.055, 0.062, 0.088],
+                    cloudMid: [0.145, 0.158, 0.205],
+                    cloudBright: [0.340, 0.365, 0.435],
+                    flashCore: [0.95, 0.97, 1.0],
+                    flashTint: [1.0, 0.16, 0.24],
+                    boltCore: 'rgba(255, 255, 255, 0.98)',
+                    boltMid: 'rgba(255, 70, 95, 0.65)',
+                    boltOuter: 'rgba(130, 205, 255, 0.28)',
+                    emberColors: ['255, 48, 70', '255, 160, 130', '190, 225, 255'],
+                    compositeBolt: 'lighter'
                 },
-                en: {
-                    title: "Ready to Enter New World?",
-                    description: "Click confirm to open <span style=\"color: rgba(255, 0, 0, 0.8); text-shadow: 0 0 8px rgba(255, 0, 0, 0.3);\">FOG</span>'s Blog in a new tab",
-                    cancelBtn: "Cancel",
-                    confirmBtn: "Confirm"
+                aurora: {
+                    metaColor: '#030914',
+                    bg: [0.012, 0.035, 0.078],
+                    cloudDark: [0.025, 0.085, 0.165],
+                    cloudMid: [0.055, 0.255, 0.365],
+                    cloudBright: [0.220, 0.680, 0.780],
+                    flashCore: [0.88, 1.0, 1.0],
+                    flashTint: [0.58, 0.18, 0.98],
+                    boltCore: 'rgba(235, 255, 255, 0.98)',
+                    boltMid: 'rgba(0, 242, 254, 0.70)',
+                    boltOuter: 'rgba(181, 55, 242, 0.35)',
+                    emberColors: ['0, 242, 254', '181, 55, 242', '190, 255, 245'],
+                    compositeBolt: 'lighter'
+                },
+                ink: {
+                    metaColor: '#E8E3D8',
+                    bg: [0.915, 0.895, 0.852],
+                    cloudDark: [0.820, 0.795, 0.745],
+                    cloudMid: [0.540, 0.525, 0.495],
+                    cloudBright: [0.160, 0.170, 0.195],
+                    flashCore: [0.86, 0.14, 0.18],
+                    flashTint: [0.12, 0.13, 0.15],
+                    boltCore: 'rgba(201, 31, 40, 0.96)',
+                    boltMid: 'rgba(220, 55, 45, 0.48)',
+                    boltOuter: 'rgba(20, 22, 26, 0.22)',
+                    emberColors: ['201, 31, 40', '35, 38, 44', '120, 110, 98'],
+                    compositeBolt: 'source-over'
                 }
             };
 
-            const currentContent = content[language];
+            let activeWorldKey = 'crimson';
+            // 当前平滑插值中的着色器色彩状态
+            const livePalette = JSON.parse(JSON.stringify(WORLDS.crimson));
 
-            promptContainer.innerHTML = `
-                <div style="max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
-                    <div style="text-align: left; flex: 1;">
-                        <h3 style="
-                            color: rgba(255, 255, 255, 0.9); 
-                            font-size: 20px; 
-                            margin: 0 0 10px 0; 
-                            font-weight: bold;
-                            text-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
-                            font-family: 'Fredoka One', cursive;
-                        ">${currentContent.title}</h3>
-                        <p style="
-                            color: rgba(255, 255, 255, 0.6); 
-                            font-size: 14px; 
-                            margin: 0;
-                            text-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
-                        ">${currentContent.description}</p>
-                    </div>
-                    <div style="display: flex; gap: 16px; align-items: center;">
-                        <button id="cancel-nav" style="
-                            padding: 10px 20px;
-                            border: 1px solid rgba(255, 255, 255, 0.2);
-                            background: transparent;
-                            color: rgba(255, 255, 255, 0.7);
-                            cursor: pointer;
-                            font-size: 14px;
-                            transition: all 0.3s ease;
-                            border-radius: 4px;
-                            backdrop-filter: blur(5px);
-                        " onmouseover="this.style.borderColor='rgba(255, 255, 255, 0.4)'; this.style.color='rgba(255, 255, 255, 0.9)'; this.style.background='rgba(255, 255, 255, 0.05)';" onmouseout="this.style.borderColor='rgba(255, 255, 255, 0.2)'; this.style.color='rgba(255, 255, 255, 0.7)'; this.style.background='transparent';">${currentContent.cancelBtn}</button>
-                        <button id="confirm-nav" style="
-                            padding: 10px 24px;
-                            background: linear-gradient(135deg, rgba(255, 0, 0, 0.7) 0%, rgba(255, 50, 50, 0.8) 100%);
-                            color: rgba(255, 255, 255, 0.95);
-                            border: 1px solid rgba(255, 0, 0, 0.5);
-                            cursor: pointer;
-                            font-size: 14px;
-                            font-weight: 600;
-                            transition: all 0.3s ease;
-                            border-radius: 4px;
-                            text-shadow: 0 0 8px rgba(255, 0, 0, 0.4);
-                            box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
-                        " onmouseover="this.style.background='linear-gradient(135deg, rgba(255, 0, 0, 0.8) 0%, rgba(255, 30, 30, 0.9) 100%)'; this.style.boxShadow='0 0 20px rgba(255, 0, 0, 0.4)'; this.style.transform='translateY(-1px)';" onmouseout="this.style.background='linear-gradient(135deg, rgba(255, 0, 0, 0.7) 0%, rgba(255, 50, 50, 0.8) 100%)'; this.style.boxShadow='0 0 15px rgba(255, 0, 0, 0.2)'; this.style.transform='translateY(0)';">${currentContent.confirmBtn}</button>
-                    </div>
-                </div>
-            `;
+            function lerp(a, b, t) {
+                return a + (b - a) * t;
+            }
 
-            document.body.appendChild(promptContainer);
-
-            setTimeout(() => {
-                promptContainer.style.transform = 'translateY(0)';
-            }, 100);
-
-            document.getElementById('confirm-nav').addEventListener('click', () => {
-                console.log('用户点击确认');
-                window.open('https://hi.imfog.com', '_blank');
-                hideNavigationPrompt(true); // 停止轮询
-            });
-
-            document.getElementById('cancel-nav').addEventListener('click', () => {
-                console.log('用户点击取消');
-                hideNavigationPrompt(true); // 停止轮询
-            });
-
-            setTimeout(() => {
-                if (document.getElementById('navigation-prompt')) {
-                    console.log('自动隐藏提示框');
-                    hideNavigationPrompt(false); // 自动关闭不停止轮询
-                }
-            }, 20000); // 改为20秒后自动关闭
-        }
-
-        function hideNavigationPrompt() {
-            const promptContainer = document.getElementById('navigation-prompt');
-            if (promptContainer) {
-                console.log('隐藏提示框');
-                promptContainer.style.transform = 'translateY(100%)';
-                setTimeout(() => {
-                    if (promptContainer.parentNode) {
-                        promptContainer.parentNode.removeChild(promptContainer);
+            function stepPaletteLerp() {
+                const target = WORLDS[activeWorldKey];
+                const speed = 0.06;
+                ['bg', 'cloudDark', 'cloudMid', 'cloudBright', 'flashCore', 'flashTint'].forEach((k) => {
+                    for (let i = 0; i < 3; i++) {
+                        livePalette[k][i] = lerp(livePalette[k][i], target[k][i], speed);
                     }
-                }, 500);
-            }
-        }
-
-        // 背景音乐控制
-        let isPlaying = false;
-        const backgroundMusic = document.getElementById('background-music');
-        const musicControl = document.getElementById('music-control');
-        const musicIcon = document.getElementById('music-icon');
-
-        function toggleMusic() {
-            if (isPlaying) {
-                backgroundMusic.pause();
-                musicIcon.className = 'fa fa-volume-off';
-                musicControl.style.background = 'rgba(100, 100, 100, 0.15)';
-                musicControl.style.borderColor = 'rgba(120, 120, 120, 0.3)';
-                musicIcon.style.color = '#808080';
-                isPlaying = false;
-                console.log('音乐已暂停');
-            } else {
-                backgroundMusic.play().then(() => {
-                    musicIcon.className = 'fa fa-volume-up';
-                    musicControl.style.background = 'rgba(180, 180, 180, 0.2)';
-                    musicControl.style.borderColor = 'rgba(200, 200, 200, 0.4)';
-                    musicIcon.style.color = '#c0c0c0';
-                    isPlaying = true;
-                    console.log('音乐开始播放');
-                }).catch(error => {
-                    console.log('音乐播放失败:', error);
-                    musicControl.style.background = 'rgba(160, 160, 160, 0.2)';
-                    musicControl.style.borderColor = 'rgba(180, 180, 180, 0.4)';
-                    musicIcon.style.color = '#a0a0a0';
-                    musicIcon.className = 'fa fa-music';
                 });
             }
-        }
 
-        musicControl.addEventListener('click', toggleMusic);
+            const htmlEl = document.documentElement;
+            const metaThemeEl = document.getElementById('meta-theme-color');
+            const worldButtons = document.querySelectorAll('.world-pill');
 
-        const enterButton = document.getElementById('enter-button');
-        let musicStarted = false;
-
-        // 自动播放音乐的函数
-        function startMusicAutomatically() {
-            if (!musicStarted && !isPlaying) {
-                console.log('检测到用户交互，自动开始播放音乐');
-                backgroundMusic.play().then(() => {
-                    musicIcon.className = 'fa fa-volume-up';
-                    musicControl.style.background = 'rgba(180, 180, 180, 0.2)';
-                    musicControl.style.borderColor = 'rgba(200, 200, 200, 0.4)';
-                    musicIcon.style.color = '#c0c0c0';
-                    isPlaying = true;
-                    musicStarted = true;
-                    console.log('音乐自动播放成功');
-                    // 移除所有事件监听器
-                    removeAllMusicListeners();
-                }).catch(error => {
-                    console.log('音乐播放失败:', error);
+            function switchWorld(key) {
+                if (!WORLDS[key]) return;
+                activeWorldKey = key;
+                htmlEl.setAttribute('data-world', key);
+                if (metaThemeEl) metaThemeEl.setAttribute('content', WORLDS[key].metaColor);
+                worldButtons.forEach((btn) => {
+                    btn.classList.toggle('active', btn.getAttribute('data-target-world') === key);
                 });
+                // 切换世界时伴随一道横贯天际的破界闪电
+                spawnLightningStrike(viewW * (0.35 + Math.random() * 0.3), 0, viewW * (0.3 + Math.random() * 0.4), viewH * 0.92, true);
             }
-        }
 
-        // 移除所有音乐相关的事件监听器
-        function removeAllMusicListeners() {
-            document.removeEventListener('click', startMusicAutomatically);
-            document.removeEventListener('keydown', startMusicAutomatically);
-            document.removeEventListener('touchstart', startMusicAutomatically);
-            document.removeEventListener('mousemove', startMusicAutomatically);
-            document.removeEventListener('mouseenter', startMusicAutomatically);
-            document.removeEventListener('scroll', startMusicAutomatically);
-            document.removeEventListener('touchmove', startMusicAutomatically);
-            window.removeEventListener('focus', startMusicAutomatically);
-        }
+            worldButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    switchWorld(btn.getAttribute('data-target-world'));
+                });
+            });
 
-        // 添加多种交互事件监听，让音乐在任何用户交互时自动播放
-        document.addEventListener('click', startMusicAutomatically);
-        document.addEventListener('keydown', startMusicAutomatically);
-        document.addEventListener('touchstart', startMusicAutomatically);
-        document.addEventListener('mousemove', startMusicAutomatically);
-        document.addEventListener('mouseenter', startMusicAutomatically);
-        document.addEventListener('scroll', startMusicAutomatically);
-        document.addEventListener('touchmove', startMusicAutomatically);
-        window.addEventListener('focus', startMusicAutomatically);
+            /* ======================================================================
+               2. WebGL 实时 Domain-Warped FBM 体积流云与内部雷光照亮着色器
+               ====================================================================== */
+            const glCanvas = document.getElementById('gl-canvas');
+            const fxCanvas = document.getElementById('fx-canvas');
+            const fxCtx = fxCanvas.getContext('2d');
+            const stageViewport = document.getElementById('stage-viewport');
 
-        enterButton.addEventListener('click', () => {
-            console.log('用户点击ENTER按钮');
-            // ENTER按钮点击时也会触发音乐播放（通过上面的click事件）
-        });
+            let viewW = window.innerWidth;
+            let viewH = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        // 尝试在页面加载时自动播放音乐
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                if (!musicStarted && !isPlaying) {
-                    console.log('尝试页面加载后自动播放音乐...');
-                    backgroundMusic.play().then(() => {
-                        console.log('页面加载后自动播放成功');
-                        musicIcon.className = 'fa fa-volume-up';
-                        musicControl.style.background = 'rgba(180, 180, 180, 0.2)';
-                        musicControl.style.borderColor = 'rgba(200, 200, 200, 0.4)';
-                        musicIcon.style.color = '#c0c0c0';
-                        isPlaying = true;
-                        musicStarted = true;
-                        removeAllMusicListeners();
-                    }).catch(error => {
-                        console.log('页面加载后自动播放被浏览器阻止，等待用户交互:', error);
+            const gl = glCanvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false })
+                || glCanvas.getContext('experimental-webgl');
+
+            let glProgram = null;
+            let glUniforms = {};
+
+            if (gl) {
+                const highp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+                const precisionDecl = (highp && highp.precision > 0) ? 'precision highp float;' : 'precision mediump float;';
+
+                const vsSource = `
+                    attribute vec2 a_pos;
+                    void main() {
+                        gl_Position = vec4(a_pos, 0.0, 1.0);
+                    }
+                `;
+
+                const fsSource = `
+                    ${precisionDecl}
+                    uniform vec2 u_res;
+                    uniform float u_time;
+                    uniform vec2 u_mouse;
+                    uniform vec3 u_bg;
+                    uniform vec3 u_cloudDark;
+                    uniform vec3 u_cloudMid;
+                    uniform vec3 u_cloudBright;
+                    uniform vec3 u_flashCore;
+                    uniform vec3 u_flashTint;
+                    uniform vec3 u_light1; // xy: 归一化坐标, z: 强度
+                    uniform vec3 u_light2;
+                    uniform vec3 u_wave;   // xy: 冲击波中心, z: 进度(0..1)
+
+                    float hash(vec2 p) {
+                        p = fract(p * vec2(123.34, 456.21));
+                        p += dot(p, p + 45.32);
+                        return fract(p.x * p.y);
+                    }
+
+                    float noise(vec2 p) {
+                        vec2 i = floor(p);
+                        vec2 f = fract(p);
+                        vec2 u = f * f * (3.0 - 2.0 * f);
+                        float a = hash(i);
+                        float b = hash(i + vec2(1.0, 0.0));
+                        float c = hash(i + vec2(0.0, 1.0));
+                        float d = hash(i + vec2(1.0, 1.0));
+                        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+                    }
+
+                    const mat2 m2 = mat2(0.80, -0.60, 0.60, 0.80);
+
+                    float fbm(vec2 p) {
+                        float v = 0.0;
+                        float amp = 0.5;
+                        for (int i = 0; i < 5; i++) {
+                            v += amp * noise(p);
+                            p = m2 * p * 2.03 + vec2(1.7, 9.2);
+                            amp *= 0.5;
+                        }
+                        return v;
+                    }
+
+                    void main() {
+                        vec2 uv = gl_FragCoord.xy / u_res;
+                        float aspect = u_res.x / max(1.0, u_res.y);
+                        vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+
+                        // 冲击波折射扰动
+                        if (u_wave.z > 0.001) {
+                            vec2 wDiff = (uv - u_wave.xy) * vec2(aspect, 1.0);
+                            float wDist = length(wDiff);
+                            float ring = exp(-pow((wDist - u_wave.z * 1.15) * 14.0, 2.0));
+                            p += normalize(wDiff + 0.0001) * ring * 0.032 * (1.0 - u_wave.z);
+                        }
+
+                        // 指针涡流引力扰动
+                        vec2 mDiff = (uv - u_mouse) * vec2(aspect, 1.0);
+                        float mDist = length(mDiff);
+                        vec2 swirl = vec2(-mDiff.y, mDiff.x) * exp(-mDist * 3.4) * 0.16;
+                        vec2 push = -mDiff * exp(-mDist * 2.8) * 0.10;
+
+                        float t = u_time * 0.085;
+                        vec2 q = vec2(
+                            fbm(p * 1.65 + swirl + vec2(t * 0.7, t * 0.25)),
+                            fbm(p * 1.65 + push + vec2(-t * 0.45, t * 0.35) + vec2(5.2, 1.3))
+                        );
+
+                        vec2 r = vec2(
+                            fbm(p * 2.1 + 1.85 * q + vec2(1.7, 9.2) + vec2(t * 0.95, -t * 0.3)),
+                            fbm(p * 2.1 + 1.85 * q + vec2(8.3, 2.8) + vec2(-t * 0.6, t * 0.5))
+                        );
+
+                        float f = fbm(p * 2.0 + 2.15 * r);
+
+                        // 立体翻涌云层明暗映射
+                        float cloudMask = smoothstep(0.18, 0.86, f);
+                        float ridge = smoothstep(0.42, 0.95, f * f * 1.55 + length(q) * 0.25);
+
+                        vec3 col = mix(u_bg, u_cloudDark, smoothstep(0.12, 0.55, f));
+                        col = mix(col, u_cloudMid, cloudMask);
+                        col = mix(col, u_cloudBright, ridge * 0.82);
+
+                        // 内部闪电体积透射光 (Subsurface Cloud Scattering)
+                        if (u_light1.z > 0.002) {
+                            float d1 = length((uv - u_light1.xy) * vec2(aspect, 1.0));
+                            float scatter1 = exp(-d1 * 2.35) * u_light1.z;
+                            float vein1 = pow(clamp(1.0 - abs(f - 0.54) * 2.8, 0.0, 1.0), 2.0);
+                            col += (u_flashTint * 0.65 + u_flashCore * 0.55 * vein1) * scatter1 * (0.55 + 0.75 * f);
+                            col += u_flashCore * exp(-d1 * 6.5) * u_light1.z * 0.45;
+                        }
+
+                        if (u_light2.z > 0.002) {
+                            float d2 = length((uv - u_light2.xy) * vec2(aspect, 1.0));
+                            float scatter2 = exp(-d2 * 2.8) * u_light2.z;
+                            col += (u_flashTint * 0.5 + u_flashCore * 0.6) * scatter2 * (0.45 + 0.8 * f);
+                        }
+
+                        // 指针微光雾晕
+                        col += u_flashTint * exp(-mDist * 4.2) * 0.075;
+
+                        gl_FragColor = vec4(col, 1.0);
+                    }
+                `;
+
+                function compileShader(type, src) {
+                    const sh = gl.createShader(type);
+                    gl.shaderSource(sh, src);
+                    gl.compileShader(sh);
+                    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+                        console.warn('Shader error:', gl.getShaderInfoLog(sh));
+                        gl.deleteShader(sh);
+                        return null;
+                    }
+                    return sh;
+                }
+
+                const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+                const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+                if (vs && fs) {
+                    glProgram = gl.createProgram();
+                    gl.attachShader(glProgram, vs);
+                    gl.attachShader(glProgram, fs);
+                    gl.linkProgram(glProgram);
+                    if (gl.getProgramParameter(glProgram, gl.LINK_STATUS)) {
+                        gl.useProgram(glProgram);
+                        const buf = gl.createBuffer();
+                        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                            -1, -1, 1, -1, -1, 1,
+                            -1, 1, 1, -1, 1, 1
+                        ]), gl.STATIC_DRAW);
+                        const aPos = gl.getAttribLocation(glProgram, 'a_pos');
+                        gl.enableVertexAttribArray(aPos);
+                        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+                        [
+                            'u_res', 'u_time', 'u_mouse',
+                            'u_bg', 'u_cloudDark', 'u_cloudMid', 'u_cloudBright',
+                            'u_flashCore', 'u_flashTint',
+                            'u_light1', 'u_light2', 'u_wave'
+                        ].forEach((name) => {
+                            glUniforms[name] = gl.getUniformLocation(glProgram, name);
+                        });
+                    } else {
+                        glProgram = null;
+                    }
+                }
+            }
+
+            /* ======================================================================
+               3. 分形递归闪电 (Midpoint Displacement) + 风暴粒子余烬系统
+               ====================================================================== */
+            const activeBolts = [];
+            const particles = [];
+            const PARTICLE_COUNT = 115;
+
+            // 体积云内部光源与冲击波状态
+            const lightSlot1 = { x: 0.5, y: 0.7, power: 0 };
+            const lightSlot2 = { x: 0.5, y: 0.5, power: 0 };
+            const shockWave = { x: 0.5, y: 0.5, progress: 0, active: false };
+            let screenShake = 0;
+
+            const pointer = {
+                nx: 0.5,
+                ny: 0.5,
+                smoothNx: 0.5,
+                smoothNy: 0.5,
+                px: viewW * 0.5,
+                py: viewH * 0.5
+            };
+
+            function resizeAll() {
+                viewW = window.innerWidth;
+                viewH = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                // WebGL 流体云使用最高 1.25x DPR，兼顾丝滑质感与满帧 60/120fps
+                const glScale = Math.min(dpr, 1.25);
+                glCanvas.width = Math.max(1, Math.floor(viewW * glScale));
+                glCanvas.height = Math.max(1, Math.floor(viewH * glScale));
+                if (gl) {
+                    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+                }
+
+                fxCanvas.width = Math.max(1, Math.floor(viewW * dpr));
+                fxCanvas.height = Math.max(1, Math.floor(viewH * dpr));
+                fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resizeAll);
+            window.addEventListener('orientationchange', () => setTimeout(resizeAll, 120));
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', resizeAll);
+            }
+            resizeAll();
+
+            // 初始化风暴浮尘与流火余烬粒子
+            function initParticles() {
+                particles.length = 0;
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push(createParticle(true));
+                }
+            }
+
+            function createParticle(randomScreen) {
+                const isBokeh = Math.random() < 0.24;
+                return {
+                    x: randomScreen ? Math.random() * viewW : (Math.random() < 0.5 ? -10 : Math.random() * viewW),
+                    y: randomScreen ? Math.random() * viewH : viewH + 10,
+                    vx: (Math.random() - 0.32) * (isBokeh ? 0.55 : 1.15),
+                    vy: -(0.25 + Math.random() * (isBokeh ? 0.45 : 1.25)),
+                    size: isBokeh ? (6 + Math.random() * 16) : (1.1 + Math.random() * 2.4),
+                    alpha: isBokeh ? (0.04 + Math.random() * 0.08) : (0.28 + Math.random() * 0.62),
+                    colorIdx: Math.floor(Math.random() * 3),
+                    phase: Math.random() * Math.PI * 2,
+                    isBokeh,
+                    burstLife: 0
+                };
+            }
+            initParticles();
+
+            // 雷击迸发火星粒子
+            function spawnImpactSparks(x, y, count) {
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1.6 + Math.random() * 5.8;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1.2,
+                        size: 1.3 + Math.random() * 2.6,
+                        alpha: 0.95,
+                        colorIdx: i % 2 === 0 ? 0 : 2,
+                        phase: Math.random() * 6.28,
+                        isBokeh: false,
+                        burstLife: 1.0
                     });
                 }
-            }, 500);
-        });
-
-        musicControl.addEventListener('mouseenter', () => {
-            musicControl.style.transform = 'scale(1.1)';
-            musicControl.style.boxShadow = '0 0 15px rgba(180, 180, 180, 0.3)';
-        });
-
-        musicControl.addEventListener('mouseleave', () => {
-            musicControl.style.transform = 'scale(1)';
-            musicControl.style.boxShadow = 'none';
-        });
-
-        // 优化的提示框轮询逻辑
-        let isFirstPrompt = true;
-        let promptCycleActive = true;
-        let isChinesePrompt = true; // 控制中英文切换，首次为中文
-        
-        function startPromptCycle() {
-            if (!promptCycleActive) return;
-            
-            if (isFirstPrompt) {
-                // 首次进入页面10秒后显示
-                console.log('页面加载完成，10秒后显示首次提示框');
-                setTimeout(() => {
-                    if (promptCycleActive) {
-                        showNavigationPrompt();
-                        isFirstPrompt = false;
-                        // 首次提示框会在20秒后自动关闭，关闭后立即安排下一轮
-                    }
-                }, 10000);
-            } else {
-                // 第二次开始，直接显示提示框
-                console.log('显示轮询提示框');
-                if (promptCycleActive) {
-                    showNavigationPrompt();
-                    // 这个提示框也会在20秒后自动关闭，关闭后安排下一轮
+                if (particles.length > PARTICLE_COUNT + 70) {
+                    particles.splice(PARTICLE_COUNT, particles.length - (PARTICLE_COUNT + 70));
                 }
             }
-        }
-        
-        // 修改hideNavigationPrompt，添加停止轮询的选项和语言切换
-        const originalHideNavigationPrompt = hideNavigationPrompt;
-        hideNavigationPrompt = function(stopCycle = false) {
-            originalHideNavigationPrompt();
-            if (stopCycle) {
-                promptCycleActive = false;
-                console.log('提示框轮询已停止');
-            } else {
-                // 切换语言
-                isChinesePrompt = !isChinesePrompt;
-                console.log(`提示框关闭，20秒后显示${isChinesePrompt ? '中文' : '英文'}提示框`);
-                setTimeout(() => {
-                    startPromptCycle();
-                }, 20000);
+
+            // 递归中点位移分形电弧生成算法
+            function buildFractalSegments(x1, y1, x2, y2, displace, depth, outSegments, widthScale) {
+                if (depth <= 0 || displace < 1.8) {
+                    outSegments.push({ x1, y1, x2, y2, w: widthScale });
+                    return;
+                }
+                const midX = (x1 + x2) * 0.5;
+                const midY = (y1 + y2) * 0.5;
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const len = Math.hypot(dx, dy) || 1;
+                // 垂直于连线方向的法向随机偏移
+                const nx = -dy / len;
+                const ny = dx / len;
+                const offset = (Math.random() - 0.5) * displace;
+                const mx = midX + nx * offset;
+                const my = midY + ny * offset;
+
+                buildFractalSegments(x1, y1, mx, my, displace * 0.54, depth - 1, outSegments, widthScale);
+                buildFractalSegments(mx, my, x2, y2, displace * 0.54, depth - 1, outSegments, widthScale * 0.96);
+
+                // 分叉子闪电枝干
+                if (depth >= 3 && Math.random() < (depth === 5 ? 0.58 : 0.34)) {
+                    const branchAngle = (Math.random() < 0.5 ? -1 : 1) * (0.26 + Math.random() * 0.44);
+                    const bDx = (x2 - mx) * 0.78;
+                    const bDy = (y2 - my) * 0.78;
+                    const cosA = Math.cos(branchAngle);
+                    const sinA = Math.sin(branchAngle);
+                    const bx = mx + bDx * cosA - bDy * sinA;
+                    const by = my + bDx * sinA + bDy * cosA;
+                    buildFractalSegments(mx, my, bx, by, displace * 0.45, depth - 2, outSegments, widthScale * 0.52);
+                }
             }
-        };
-        
-        // 启动提示框循环
-        startPromptCycle();
+
+            const kineticTitleEl = document.getElementById('kinetic-title');
+            let titleFlashTimer = null;
+
+            function pulseTitleThunderGlow() {
+                if (!kineticTitleEl) return;
+                kineticTitleEl.classList.add('thunder-lit');
+                clearTimeout(titleFlashTimer);
+                titleFlashTimer = setTimeout(() => {
+                    kineticTitleEl.classList.remove('thunder-lit');
+                }, 220);
+            }
+
+            /**
+             * 生成一道真实分形闪电并同步点亮体积云内部
+             */
+            function spawnLightningStrike(x1, y1, x2, y2, isMega = false) {
+                if (activeBolts.length >= 5) return;
+
+                const segments = [];
+                const dist = Math.hypot(x2 - x1, y2 - y1);
+                const displace = Math.min(260, dist * (isMega ? 0.34 : 0.28));
+                const depth = isMega ? 6 : 5;
+
+                buildFractalSegments(x1, y1, x2, y2, displace, depth, segments, isMega ? 1.35 : 0.85);
+
+                activeBolts.push({
+                    segments,
+                    cx: (x1 + x2) * 0.5,
+                    cy: (y1 + y2) * 0.42,
+                    age: 0,
+                    maxAge: isMega ? 34 : 22,
+                    isMega,
+                    flickerSeed: Math.random() * 10
+                });
+
+                // 同步注入 WebGL 体积云内部散射光源 (注意 WebGL UV 原点在左下角)
+                const midX = (x1 + x2) * 0.5 / Math.max(1, viewW);
+                const midY = 1.0 - ((y1 + y2) * 0.45 / Math.max(1, viewH));
+
+                if (isMega) {
+                    lightSlot1.x = midX;
+                    lightSlot1.y = midY;
+                    lightSlot1.power = 1.45;
+                    shockWave.x = x2 / Math.max(1, viewW);
+                    shockWave.y = 1.0 - (y2 / Math.max(1, viewH));
+                    shockWave.progress = 0.01;
+                    shockWave.active = true;
+                    screenShake = 5.5;
+                    pulseTitleThunderGlow();
+                    spawnImpactSparks((x1 + x2) * 0.5, (y1 + y2) * 0.55, 22);
+                } else {
+                    lightSlot2.x = midX;
+                    lightSlot2.y = midY;
+                    lightSlot2.power = 0.92;
+                }
+            }
+
+            // 自动风暴调度器：云间游走电弧 + 天顶劈落巨雷
+            function scheduleAutonomousStorm() {
+                // 云层内部游走闪电
+                setInterval(() => {
+                    if (document.hidden) return;
+                    const r = Math.random();
+                    if (r < 0.62) {
+                        const sx = viewW * (0.08 + Math.random() * 0.84);
+                        const sy = viewH * (Math.random() * 0.32);
+                        const ex = sx + (Math.random() - 0.5) * viewW * 0.48;
+                        const ey = sy + viewH * (0.22 + Math.random() * 0.42);
+                        spawnLightningStrike(sx, sy, ex, ey, false);
+                    }
+                }, 1350);
+
+                // 震撼贯通大闪电（含偶发双连击）
+                setInterval(() => {
+                    if (document.hidden) return;
+                    if (Math.random() < 0.58) {
+                        const sx = viewW * (0.18 + Math.random() * 0.64);
+                        const ex = sx + (Math.random() - 0.5) * viewW * 0.34;
+                        spawnLightningStrike(sx, -10, ex, viewH * (0.78 + Math.random() * 0.24), true);
+
+                        if (Math.random() < 0.42) {
+                            setTimeout(() => {
+                                const sx2 = sx + (Math.random() - 0.5) * 180;
+                                spawnLightningStrike(sx2, -10, sx2 + (Math.random() - 0.5) * 220, viewH * 0.92, true);
+                            }, 160 + Math.random() * 220);
+                        }
+                    }
+                }, 3800);
+            }
+            scheduleAutonomousStorm();
+
+            // 阻止移动端触摸拖拽页面与橡皮筋回弹，同时将手指滑动转化为流体云漩涡交互
+            window.addEventListener('dragstart', (e) => e.preventDefault());
+
+            window.addEventListener('touchmove', (e) => {
+                if (e.cancelable) {
+                    e.preventDefault();
+                }
+                if (e.touches && e.touches[0]) {
+                    const t = e.touches[0];
+                    pointer.px = t.clientX;
+                    pointer.py = t.clientY;
+                    pointer.nx = t.clientX / Math.max(1, viewW);
+                    pointer.ny = 1.0 - (t.clientY / Math.max(1, viewH));
+                }
+            }, { passive: false });
+
+            // 鼠标/触控移动与点击召唤雷霆
+            window.addEventListener('pointermove', (e) => {
+                pointer.px = e.clientX;
+                pointer.py = e.clientY;
+                pointer.nx = e.clientX / Math.max(1, viewW);
+                pointer.ny = 1.0 - (e.clientY / Math.max(1, viewH));
+            }, { passive: true });
+
+            window.addEventListener('pointerdown', (e) => {
+                pointer.px = e.clientX;
+                pointer.py = e.clientY;
+                pointer.nx = e.clientX / Math.max(1, viewW);
+                pointer.ny = 1.0 - (e.clientY / Math.max(1, viewH));
+
+                if (e.target.closest('button, a, aside')) return;
+                const skyX = Math.max(30, Math.min(viewW - 30, e.clientX + (Math.random() - 0.5) * 180));
+                spawnLightningStrike(skyX, -10, e.clientX, e.clientY, true);
+                spawnImpactSparks(e.clientX, e.clientY, 28);
+            });
+
+            /* ======================================================================
+               4. 中心标题高频解码凝雾与烟化轮播 (I'M FOGWALKER ⇄ 我是雾行者)
+               ====================================================================== */
+            const TITLE_SEQUENCES = [
+                {
+                    isZh: false,
+                    tokens: [
+                        { text: "I'M ", accent: false },
+                        { text: 'FOG', accent: true },
+                        { text: 'WALKER', accent: false }
+                    ]
+                },
+                {
+                    isZh: true,
+                    tokens: [
+                        { text: '我是', accent: false },
+                        { text: '雾', accent: true },
+                        { text: '行者', accent: false }
+                    ]
+                }
+            ];
+
+            const CIPHER_GLYPHS_EN = 'ΛΔΞΠΣΦΨΩ0179/#*+';
+            const CIPHER_GLYPHS_ZH = '雾岚霆电幻界零壹爻';
+            let seqIndex = 0;
+
+            function playTitleSequence() {
+                const seq = TITLE_SEQUENCES[seqIndex];
+                kineticTitleEl.innerHTML = '';
+                kineticTitleEl.classList.toggle('is-zh', seq.isZh);
+
+                const chars = [];
+                seq.tokens.forEach((tok) => {
+                    for (const ch of tok.text) {
+                        chars.push({ ch, accent: tok.accent });
+                    }
+                });
+
+                const glyphPool = seq.isZh ? CIPHER_GLYPHS_ZH : CIPHER_GLYPHS_EN;
+                const spans = [];
+
+                chars.forEach((item, idx) => {
+                    const span = document.createElement('span');
+                    span.className = 'k-char' + (item.accent ? ' is-accent' : '') + (item.ch === ' ' ? ' space-char' : '');
+                    span.setAttribute('data-ch', item.ch);
+                    span.style.setProperty('--float-delay', `${(idx * 0.14).toFixed(2)}s`);
+                    span.style.setProperty('--sheen-delay', `${(idx * 0.11).toFixed(2)}s`);
+                    span.style.opacity = '0';
+                    span.style.filter = 'blur(14px)';
+                    span.style.transform = 'translate3d(0, 18px, 0) scale(1.14)';
+                    span.textContent = item.ch === ' ' ? '\u00A0' : glyphPool[Math.floor(Math.random() * glyphPool.length)];
+                    kineticTitleEl.appendChild(span);
+                    spans.push({ span, targetChar: item.ch, isSpace: item.ch === ' ' });
+                });
+
+                // 逐字乱码解码 + 凝雾锐化入场
+                spans.forEach((obj, idx) => {
+                    const startDelay = idx * (seq.isZh ? 95 : 58);
+                    setTimeout(() => {
+                        obj.span.style.transition = 'opacity 0.36s ease-out, filter 0.42s ease-out, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
+                        obj.span.style.opacity = '1';
+                        obj.span.style.filter = 'blur(0px)';
+                        obj.span.style.transform = 'translate3d(0, 0, 0) scale(1)';
+
+                        if (obj.isSpace) {
+                            obj.span.classList.add('is-settled');
+                            return;
+                        }
+
+                        let scrambles = 0;
+                        const maxScrambles = 4;
+                        const timer = setInterval(() => {
+                            scrambles++;
+                            if (scrambles >= maxScrambles) {
+                                clearInterval(timer);
+                                obj.span.textContent = obj.targetChar;
+                                obj.span.classList.add('is-settled');
+                            } else {
+                                obj.span.textContent = glyphPool[Math.floor(Math.random() * glyphPool.length)];
+                            }
+                        }, 42);
+                    }, startDelay);
+                });
+
+                // 驻留展示后随风化雾消散并切换下一语言形态
+                const totalEnterTime = spans.length * (seq.isZh ? 95 : 58) + 400;
+                const holdDuration = 3100;
+
+                setTimeout(() => {
+                    spans.forEach((obj, idx) => {
+                        setTimeout(() => {
+                            obj.span.classList.remove('is-settled');
+                            obj.span.style.transition = 'opacity 0.42s ease-in, filter 0.45s ease-in, transform 0.48s cubic-bezier(0.4, 0, 1, 1)';
+                            obj.span.style.opacity = '0';
+                            obj.span.style.filter = 'blur(14px)';
+                            obj.span.style.transform = `translate3d(${16 + idx * 2}px, -16px, 0) skewX(-12deg) scale(0.92)`;
+                        }, idx * 28);
+                    });
+
+                    const dissolveWait = spans.length * 28 + 480;
+                    setTimeout(() => {
+                        seqIndex = (seqIndex + 1) % TITLE_SEQUENCES.length;
+                        // 切换瞬间伴随一道轻闪照亮新标题
+                        spawnLightningStrike(
+                            viewW * (0.25 + Math.random() * 0.5),
+                            viewH * 0.08,
+                            viewW * (0.3 + Math.random() * 0.4),
+                            viewH * 0.58,
+                            false
+                        );
+                        playTitleSequence();
+                    }, dissolveWait);
+                }, totalEnterTime + holdDuration);
+            }
+
+            // 首屏启动即刻触发第一道开场天雷与标题凝雾解码
+            setTimeout(() => {
+                spawnLightningStrike(viewW * 0.54, -10, viewW * 0.46, viewH * 0.88, true);
+                playTitleSequence();
+            }, 260);
+
+            /* ======================================================================
+               5. 主渲染帧循环 (WebGL 流体雾 + 2D 分形电弧 + 风暴余烬粒子 + 视差)
+               ====================================================================== */
+            const startTime = performance.now();
+            let isPortalOpen = false;
+            let isPortalHovered = false;
+            let portalGlowPower = 0;
+            let frameTick = 0;
+
+            function renderLoop(now) {
+                frameTick++;
+                const elapsed = (now - startTime) * 0.001;
+
+                stepPaletteLerp();
+
+                pointer.smoothNx += (pointer.nx - pointer.smoothNx) * 0.08;
+                pointer.smoothNy += (pointer.ny - pointer.smoothNy) * 0.08;
+
+                // 底部微胶囊体积云柔光耦合（仅在悬停时柔和点亮后方雾层，保持平日低存在感）
+                const targetPortalGlow = isPortalOpen ? (isPortalHovered ? 0.52 : 0.12) : 0.0;
+                portalGlowPower += (targetPortalGlow - portalGlowPower) * 0.06;
+
+                // 仅在悬停胶囊时轻逸几缕微星雾粒
+                if (isPortalOpen && isPortalHovered && frameTick % 6 === 0 && particles.length < PARTICLE_COUNT + 35) {
+                    particles.push({
+                        x: viewW * 0.5 + (Math.random() - 0.5) * 260,
+                        y: viewH - 22 - Math.random() * 16,
+                        vx: (Math.random() - 0.5) * 0.45,
+                        vy: -(0.55 + Math.random() * 1.05),
+                        size: 1.0 + Math.random() * 1.6,
+                        alpha: 0.72,
+                        colorIdx: Math.random() < 0.65 ? 0 : 2,
+                        phase: Math.random() * 6.28,
+                        isBokeh: false,
+                        burstLife: 0.85
+                    });
+                }
+
+                // 标题微妙 3D 视差响应
+                if (kineticTitleEl) {
+                    const tiltX = (pointer.smoothNy - 0.5) * 7;
+                    const tiltY = (pointer.smoothNx - 0.5) * 9;
+                    kineticTitleEl.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+                }
+
+                // 雷击微震衰减
+                if (screenShake > 0.1 && !stageViewport.classList.contains('is-warping')) {
+                    const sx = (Math.random() - 0.5) * screenShake;
+                    const sy = (Math.random() - 0.5) * screenShake;
+                    stageViewport.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+                    screenShake *= 0.82;
+                    if (screenShake <= 0.15) {
+                        stageViewport.style.transform = '';
+                        screenShake = 0;
+                    }
+                }
+
+                // 光源与冲击波衰减
+                lightSlot1.power *= 0.89;
+                lightSlot2.power *= 0.87;
+                if (portalGlowPower > 0.02 && lightSlot2.power < portalGlowPower) {
+                    lightSlot2.x = 0.5;
+                    lightSlot2.y = 0.09;
+                    lightSlot2.power = portalGlowPower;
+                }
+                if (shockWave.active) {
+                    shockWave.progress += 0.022;
+                    if (shockWave.progress >= 1.0) {
+                        shockWave.active = false;
+                        shockWave.progress = 0;
+                    }
+                }
+
+                // A. 渲染 WebGL 体积雾着色器
+                if (gl && glProgram) {
+                    gl.uniform2f(glUniforms.u_res, glCanvas.width, glCanvas.height);
+                    gl.uniform1f(glUniforms.u_time, elapsed);
+                    gl.uniform2f(glUniforms.u_mouse, pointer.smoothNx, pointer.smoothNy);
+
+                    gl.uniform3fv(glUniforms.u_bg, livePalette.bg);
+                    gl.uniform3fv(glUniforms.u_cloudDark, livePalette.cloudDark);
+                    gl.uniform3fv(glUniforms.u_cloudMid, livePalette.cloudMid);
+                    gl.uniform3fv(glUniforms.u_cloudBright, livePalette.cloudBright);
+                    gl.uniform3fv(glUniforms.u_flashCore, livePalette.flashCore);
+                    gl.uniform3fv(glUniforms.u_flashTint, livePalette.flashTint);
+
+                    gl.uniform3f(glUniforms.u_light1, lightSlot1.x, lightSlot1.y, lightSlot1.power);
+                    gl.uniform3f(glUniforms.u_light2, lightSlot2.x, lightSlot2.y, lightSlot2.power);
+                    gl.uniform3f(glUniforms.u_wave, shockWave.x, shockWave.y, shockWave.active ? shockWave.progress : 0.0);
+
+                    gl.drawArrays(gl.TRIANGLES, 0, 6);
+                }
+
+                // B. 渲染 2D 粒子与分形闪电层（若设备禁用 WebGL 则自动接管绘制动态体积雾兜底）
+                fxCtx.clearRect(0, 0, viewW, viewH);
+                const worldCfg = WORLDS[activeWorldKey];
+
+                if (!gl || !glProgram) {
+                    const bgR = Math.round(livePalette.bg[0] * 255);
+                    const bgG = Math.round(livePalette.bg[1] * 255);
+                    const bgB = Math.round(livePalette.bg[2] * 255);
+                    fxCtx.fillStyle = `rgb(${bgR}, ${bgG}, ${bgB})`;
+                    fxCtx.fillRect(0, 0, viewW, viewH);
+
+                    const cmR = Math.round(livePalette.cloudBright[0] * 255);
+                    const cmG = Math.round(livePalette.cloudBright[1] * 255);
+                    const cmB = Math.round(livePalette.cloudBright[2] * 255);
+                    for (let k = 0; k < 4; k++) {
+                        const ox = viewW * (0.5 + 0.36 * Math.sin(elapsed * (0.18 + k * 0.05) + k * 1.7));
+                        const oy = viewH * (0.5 + 0.30 * Math.cos(elapsed * (0.14 + k * 0.04) + k * 2.3));
+                        const rad = Math.max(viewW, viewH) * (0.45 + k * 0.08);
+                        const g = fxCtx.createRadialGradient(ox, oy, 10, ox, oy, rad);
+                        g.addColorStop(0, `rgba(${cmR}, ${cmG}, ${cmB}, 0.24)`);
+                        g.addColorStop(1, `rgba(${cmR}, ${cmG}, ${cmB}, 0)`);
+                        fxCtx.fillStyle = g;
+                        fxCtx.fillRect(0, 0, viewW, viewH);
+                    }
+                }
+
+                // 1) 风暴余烬与流雾散景粒子
+                fxCtx.globalCompositeOperation = worldCfg.compositeBolt;
+                const pScreenX = pointer.smoothNx * viewW;
+                const pScreenY = (1.0 - pointer.smoothNy) * viewH;
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    const windWave = Math.sin(elapsed * 1.4 + pt.phase + pt.y * 0.004) * 0.35;
+
+                    // 指针旋风牵引
+                    const dx = pt.x - pScreenX;
+                    const dy = pt.y - pScreenY;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 180 && dist > 1) {
+                        const force = (1 - dist / 180) * 0.55;
+                        pt.x += (-dy / dist) * force * 2.2 + (dx / dist) * force;
+                        pt.y += (dx / dist) * force * 2.2 + (dy / dist) * force;
+                    }
+
+                    pt.x += pt.vx + windWave;
+                    pt.y += pt.vy;
+
+                    if (pt.burstLife > 0) {
+                        pt.vx *= 0.95;
+                        pt.vy = pt.vy * 0.95 + 0.06;
+                        pt.burstLife -= 0.024;
+                        if (pt.burstLife <= 0) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+                    } else if (pt.y < -30 || pt.x < -40 || pt.x > viewW + 40) {
+                        Object.assign(pt, createParticle(false));
+                    }
+
+                    const rgb = worldCfg.emberColors[pt.colorIdx];
+                    const flicker = pt.burstLife > 0
+                        ? pt.burstLife
+                        : pt.alpha * (0.65 + 0.35 * Math.sin(elapsed * 3.2 + pt.phase));
+
+                    fxCtx.beginPath();
+                    fxCtx.fillStyle = `rgba(${rgb}, ${flicker.toFixed(3)})`;
+                    fxCtx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                    fxCtx.fill();
+                }
+
+                // 2) 分形闪电三层辉光渲染（含真实二次复闪物理包络）
+                for (let i = activeBolts.length - 1; i >= 0; i--) {
+                    const bolt = activeBolts[i];
+                    bolt.age++;
+                    if (bolt.age >= bolt.maxAge) {
+                        activeBolts.splice(i, 1);
+                        continue;
+                    }
+
+                    const lifeNorm = 1 - bolt.age / bolt.maxAge;
+                    // 模拟真实闪电多脉冲闪烁包络
+                    const restrike = (bolt.age === 4 || bolt.age === 9) ? 1.25 : 1.0;
+                    const flickerEnv = Math.min(1, lifeNorm * restrike * (0.68 + 0.32 * Math.sin(bolt.age * 2.7 + bolt.flickerSeed)));
+                    if (flickerEnv <= 0.03) continue;
+
+                    fxCtx.lineCap = 'round';
+                    fxCtx.lineJoin = 'round';
+
+                    const drawPass = (strokeStyle, widthMul, alphaMul) => {
+                        fxCtx.globalAlpha = Math.min(1, flickerEnv * alphaMul);
+                        fxCtx.strokeStyle = strokeStyle;
+                        for (let s = 0; s < bolt.segments.length; s++) {
+                            const seg = bolt.segments[s];
+                            fxCtx.lineWidth = Math.max(0.4, seg.w * widthMul);
+                            fxCtx.beginPath();
+                            fxCtx.moveTo(seg.x1, seg.y1);
+                            fxCtx.lineTo(seg.x2, seg.y2);
+                            fxCtx.stroke();
+                        }
+                    };
+
+                    // 云层环境电离闪光光晕
+                    const bloomR = (bolt.isMega ? 0.42 : 0.24) * Math.max(viewW, viewH);
+                    const bloomGrad = fxCtx.createRadialGradient(bolt.cx, bolt.cy, 4, bolt.cx, bolt.cy, bloomR);
+                    bloomGrad.addColorStop(0, worldCfg.boltMid);
+                    bloomGrad.addColorStop(0.45, worldCfg.boltOuter);
+                    bloomGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    fxCtx.globalAlpha = flickerEnv * (bolt.isMega ? 0.38 : 0.20);
+                    fxCtx.fillStyle = bloomGrad;
+                    fxCtx.fillRect(bolt.cx - bloomR, bolt.cy - bloomR, bloomR * 2, bloomR * 2);
+
+                    // 外层电离大气光晕 -> 中层彩色等离子体 -> 内核炽白电弧
+                    drawPass(worldCfg.boltOuter, 9.5, 0.55);
+                    drawPass(worldCfg.boltMid, 4.0, 0.80);
+                    drawPass(worldCfg.boltCore, 1.45, 1.0);
+                }
+
+                fxCtx.globalAlpha = 1;
+                fxCtx.globalCompositeOperation = 'source-over';
+
+                requestAnimationFrame(renderLoop);
+            }
+
+            requestAnimationFrame(renderLoop);
+
+            /* ======================================================================
+               6. 底部轻量微缩雾化胶囊导航控制 (自然凝雾浮现 + 双语轮转)
+               ====================================================================== */
+            const portalBeacon = document.getElementById('portal-beacon');
+            const navPrompt = document.getElementById('navigation-prompt');
+            const riftCycleBar = document.getElementById('rift-cycle-bar');
+            const drawerDesc = document.getElementById('drawer-desc');
+            const confirmNavBtn = document.getElementById('confirm-nav');
+            const confirmNavText = document.getElementById('confirm-nav-text');
+            const cancelNavBtn = document.getElementById('cancel-nav');
+
+            let promptCycleActive = true;
+            let isChinesePrompt = true;
+            let autoHideTimer = null;
+            let nextCycleTimer = null;
+
+            const PROMPT_COPY = {
+                zh: {
+                    desc: '探索迷雾彼岸 · 前往 <span class="accent-inline">雾</span>行者博客',
+                    confirm: '进入'
+                },
+                en: {
+                    desc: 'Beyond the Mist · Open <span class="accent-inline">FOG</span>\'s Blog',
+                    confirm: 'ENTER'
+                }
+            };
+
+            function scheduleAutoHide(delayMs = 16000) {
+                clearTimeout(autoHideTimer);
+                if (riftCycleBar) {
+                    riftCycleBar.style.animation = 'none';
+                    void riftCycleBar.offsetWidth;
+                    riftCycleBar.style.animation = `cycleDeplete ${(delayMs / 1000).toFixed(1)}s linear forwards`;
+                }
+                autoHideTimer = setTimeout(() => {
+                    if (isPortalOpen && !isPortalHovered) {
+                        hideNavigationPrompt(false);
+                    }
+                }, delayMs);
+            }
+
+            function showNavigationPrompt(manualSummon = false) {
+                if (!promptCycleActive && !manualSummon) return;
+                clearTimeout(nextCycleTimer);
+
+                const copy = isChinesePrompt ? PROMPT_COPY.zh : PROMPT_COPY.en;
+                drawerDesc.innerHTML = copy.desc;
+                if (confirmNavText) confirmNavText.textContent = copy.confirm;
+
+                isPortalOpen = true;
+                navPrompt.classList.add('is-open');
+                document.body.classList.add('portal-awake');
+
+                scheduleAutoHide(manualSummon ? 22000 : 16000);
+            }
+
+            function hideNavigationPrompt(stopCycle = false) {
+                clearTimeout(autoHideTimer);
+                clearTimeout(nextCycleTimer);
+                isPortalOpen = false;
+                isPortalHovered = false;
+                navPrompt.classList.remove('is-open');
+                document.body.classList.remove('portal-awake');
+
+                if (stopCycle) {
+                    promptCycleActive = false;
+                } else if (promptCycleActive) {
+                    isChinesePrompt = !isChinesePrompt;
+                    nextCycleTimer = setTimeout(() => showNavigationPrompt(false), 15000);
+                }
+            }
+
+            // 鼠标悬停空间门时暂停自动折叠，并增强底层 WebGL 云层体积背光
+            navPrompt.addEventListener('pointerenter', () => {
+                isPortalHovered = true;
+                clearTimeout(autoHideTimer);
+                if (riftCycleBar) riftCycleBar.style.animationPlayState = 'paused';
+            });
+
+            navPrompt.addEventListener('pointerleave', () => {
+                isPortalHovered = false;
+                if (isPortalOpen) {
+                    if (riftCycleBar) riftCycleBar.style.animationPlayState = 'running';
+                    scheduleAutoHide(12000);
+                }
+            });
+
+            // 点击底部待机裂隙信标随时手动召唤空间门
+            portalBeacon.addEventListener('click', () => {
+                promptCycleActive = true;
+                showNavigationPrompt(true);
+            });
+
+            // 点击“进入”按钮：JS 同步开启新标签页（悬停不暴露状态栏网址）+ 贯通天雷 + 穿云推进
+            confirmNavBtn.addEventListener('click', () => {
+                spawnLightningStrike(viewW * 0.5, -10, viewW * 0.5, viewH - 45, true);
+                stageViewport.classList.add('is-warping');
+                window.open(BLOG_URL, '_blank', 'noopener,noreferrer');
+                hideNavigationPrompt(true);
+                setTimeout(() => {
+                    stageViewport.classList.remove('is-warping');
+                }, 950);
+            });
+
+            // 点击“潜入迷雾”：收起为微光信标，沉浸欣赏纯粹风暴
+            cancelNavBtn.addEventListener('click', () => {
+                hideNavigationPrompt(true);
+            });
+
+            // 键盘 Enter 快捷联动：未展开时召唤空间门，已展开时执行跃迁
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                    const activeTag = document.activeElement && document.activeElement.tagName
+                        ? document.activeElement.tagName.toLowerCase()
+                        : '';
+                    if (activeTag === 'button' || activeTag === 'a') return;
+                    if (!isPortalOpen) {
+                        promptCycleActive = true;
+                        showNavigationPrompt(true);
+                    } else {
+                        spawnLightningStrike(viewW * 0.5, -10, viewW * 0.5, viewH - 45, true);
+                        stageViewport.classList.add('is-warping');
+                        window.open(BLOG_URL, '_blank', 'noopener,noreferrer');
+                        hideNavigationPrompt(true);
+                        setTimeout(() => {
+                            stageViewport.classList.remove('is-warping');
+                        }, 950);
+                    }
+                }
+            });
+
+            // 首轮空间门在第 5.5 秒伴随天雷撕裂地平线自动觉醒
+            setTimeout(() => {
+                if (promptCycleActive && !isPortalOpen) {
+                    showNavigationPrompt(false);
+                }
+            }, 5500);
+
+            /* ======================================================================
+               7. 背景声景控制（保留原版交互自动唤醒 + 内置风暴低频空灵合成器无缝兜底）
+               ====================================================================== */
+            const bgMusic = document.getElementById('background-music');
+            const musicControl = document.getElementById('music-control');
+            let isPlaying = false;
+            let musicStarted = false;
+            let useSynthFallback = false;
+            let audioCtx = null;
+            let masterGain = null;
+            let chimeInterval = null;
+
+            function startStormSynth() {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return false;
+
+                if (!audioCtx) {
+                    audioCtx = new AC();
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    masterGain.connect(audioCtx.destination);
+
+                    // 深邃风暴气流噪声
+                    const len = audioCtx.sampleRate * 3;
+                    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+                    const data = buf.getChannelData(0);
+                    let last = 0;
+                    for (let i = 0; i < len; i++) {
+                        const w = Math.random() * 2 - 1;
+                        last = (last + 0.02 * w) / 1.02;
+                        data[i] = last * 0.65;
+                    }
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = buf;
+                    src.loop = true;
+
+                    const lp = audioCtx.createBiquadFilter();
+                    lp.type = 'lowpass';
+                    lp.frequency.value = 260;
+
+                    src.connect(lp);
+                    lp.connect(masterGain);
+                    src.start();
+                }
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+                masterGain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.9);
+
+                // 空灵暗调泛音脉冲 (D2 - A2 - E3 - F3 - A3 - C4)
+                const padFreqs = [146.83, 220.00, 329.63, 349.23, 440.00, 523.25];
+                const playPadNote = () => {
+                    if (!isPlaying || !useSynthFallback || !audioCtx) return;
+                    const t = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(padFreqs[Math.floor(Math.random() * padFreqs.length)], t);
+
+                    const flt = audioCtx.createBiquadFilter();
+                    flt.type = 'lowpass';
+                    flt.frequency.value = 720;
+
+                    g.gain.setValueAtTime(0.0001, t);
+                    g.gain.linearRampToValueAtTime(0.06, t + 1.4);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + 6.0);
+
+                    osc.connect(flt);
+                    flt.connect(g);
+                    g.connect(masterGain);
+                    osc.start(t);
+                    osc.stop(t + 6.2);
+                };
+
+                playPadNote();
+                clearInterval(chimeInterval);
+                chimeInterval = setInterval(playPadNote, 3200);
+                return true;
+            }
+
+            function stopStormSynth() {
+                clearInterval(chimeInterval);
+                if (audioCtx && masterGain) {
+                    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+                    masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.3);
+                }
+            }
+
+            function updateMusicUI(playing) {
+                isPlaying = playing;
+                musicControl.classList.toggle('is-playing', playing);
+            }
+
+            async function playAudioStream() {
+                if (!useSynthFallback && bgMusic) {
+                    try {
+                        bgMusic.volume = 0.55;
+                        await Promise.race([
+                            bgMusic.play(),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2800))
+                        ]);
+                        updateMusicUI(true);
+                        musicStarted = true;
+                        removeAutoPlayListeners();
+                        return true;
+                    } catch (err) {
+                        // 若只是浏览器尚未获得首次用户手势（NotAllowedError），继续等待点击手势
+                        if (err && err.name === 'NotAllowedError') {
+                            return false;
+                        }
+                        try { bgMusic.pause(); } catch (_) { /* noop */ }
+                        useSynthFallback = true;
+                    }
+                }
+                if (useSynthFallback) {
+                    const ok = startStormSynth();
+                    if (ok) {
+                        updateMusicUI(true);
+                        musicStarted = true;
+                        removeAutoPlayListeners();
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            function toggleMusic(e) {
+                if (e) e.stopPropagation();
+                if (isPlaying) {
+                    if (bgMusic) bgMusic.pause();
+                    stopStormSynth();
+                    updateMusicUI(false);
+                } else {
+                    musicStarted = true;
+                    removeAutoPlayListeners();
+                    playAudioStream();
+                }
+            }
+
+            musicControl.addEventListener('click', toggleMusic);
+
+            function autoStartOnGesture() {
+                if (!musicStarted && !isPlaying) {
+                    playAudioStream();
+                }
+            }
+
+            function removeAutoPlayListeners() {
+                document.removeEventListener('click', autoStartOnGesture);
+                document.removeEventListener('keydown', autoStartOnGesture);
+                document.removeEventListener('touchstart', autoStartOnGesture);
+            }
+
+            document.addEventListener('click', autoStartOnGesture);
+            document.addEventListener('keydown', autoStartOnGesture);
+            document.addEventListener('touchstart', autoStartOnGesture, { passive: true });
+
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    if (!musicStarted && !isPlaying) {
+                        playAudioStream();
+                    }
+                }, 450);
+            });
+        })();
     </script>
 </body>
 
