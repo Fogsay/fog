@@ -962,8 +962,8 @@
 </head>
 
 <body>
-    <!-- 背景音频（preload="none" 避免首屏访问时抢占带宽与解码阻塞） -->
-    <audio id="background-music" loop preload="none" style="display: none;">
+    <!-- 背景音频（开启后台流式预缓冲，确保鼠标滑过或页面就绪时可零延迟播放） -->
+    <audio id="background-music" loop preload="auto" style="display: none;">
         <source src="https://cdn.pixabay.com/audio/2025/03/19/audio_56ae1dae5f.mp3" type="audio/mpeg">
         <source
             src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Creative_Commons/Chad_Crouch/Arps/Chad_Crouch_-_Shipping_Lanes.mp3"
@@ -2103,18 +2103,39 @@
             }, 5500);
 
             /* ======================================================================
-               7. 背景声景控制（保留原版交互自动唤醒 + 内置风暴低频空灵合成器无缝兜底）
+               7. 背景声景控制（支持滑动鼠标 / 触摸滑动即刻唤醒 + 防抖零卡顿 + 内置合成器兜底）
                ====================================================================== */
             const bgMusic = document.getElementById('background-music');
             const musicControl = document.getElementById('music-control');
             let isPlaying = false;
             let musicStarted = false;
+            let isAttemptingPlay = false;
+            let lastMoveAttemptAt = 0;
             let useSynthFallback = false;
             let audioCtx = null;
             let masterGain = null;
             let chimeInterval = null;
 
-            function startStormSynth() {
+            // 监听音频真实播放与全源失效事件（不在缓冲中途强行超时掐断 bgMusic，避免打断 PC 端已获准的自动播放）
+            if (bgMusic) {
+                const sources = bgMusic.querySelectorAll('source');
+                const lastSource = sources[sources.length - 1];
+                if (lastSource) {
+                    lastSource.addEventListener('error', () => {
+                        useSynthFallback = true;
+                    });
+                }
+                bgMusic.addEventListener('error', () => {
+                    useSynthFallback = true;
+                });
+                bgMusic.addEventListener('playing', () => {
+                    updateMusicUI(true);
+                    musicStarted = true;
+                    removeAutoPlayListeners();
+                });
+            }
+
+            async function startStormSynth() {
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return false;
 
@@ -2148,7 +2169,18 @@
                 }
 
                 if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
+                    try {
+                        await Promise.race([
+                            audioCtx.resume(),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('suspend-lock')), 350))
+                        ]);
+                    } catch (_) {
+                        return false;
+                    }
+                }
+
+                if (audioCtx.state !== 'running') {
+                    return false;
                 }
 
                 masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
@@ -2157,7 +2189,7 @@
                 // 空灵暗调泛音脉冲 (D2 - A2 - E3 - F3 - A3 - C4)
                 const padFreqs = [146.83, 220.00, 329.63, 349.23, 440.00, 523.25];
                 const playPadNote = () => {
-                    if (!isPlaying || !useSynthFallback || !audioCtx) return;
+                    if (!isPlaying || !useSynthFallback || !audioCtx || audioCtx.state !== 'running') return;
                     const t = audioCtx.currentTime;
                     const osc = audioCtx.createOscillator();
                     const g = audioCtx.createGain();
@@ -2198,69 +2230,107 @@
                 musicControl.classList.toggle('is-playing', playing);
             }
 
-            async function playAudioStream() {
-                if (!useSynthFallback && bgMusic) {
-                    try {
-                        bgMusic.volume = 0.55;
-                        await Promise.race([
-                            bgMusic.play(),
-                            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2800))
-                        ]);
-                        updateMusicUI(true);
-                        musicStarted = true;
-                        removeAutoPlayListeners();
-                        return true;
-                    } catch (err) {
-                        // 若只是浏览器尚未获得首次用户手势（NotAllowedError），继续等待点击手势
-                        if (err && err.name === 'NotAllowedError') {
-                            return false;
+            async function playAudioStream(isDirectGesture = false) {
+                if (isPlaying) return true;
+                if (isAttemptingPlay && !isDirectGesture) return false;
+                isAttemptingPlay = true;
+
+                try {
+                    if (!useSynthFallback && bgMusic) {
+                        try {
+                            bgMusic.volume = 0.55;
+                            await bgMusic.play();
+                            updateMusicUI(true);
+                            musicStarted = true;
+                            removeAutoPlayListeners();
+                            return true;
+                        } catch (err) {
+                            // NotAllowedError / AbortError 说明当前尚未被浏览器放行或正在缓冲切换，保留原音频流等待下一次滑动/聚焦/触碰
+                            if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+                                return false;
+                            }
+                            useSynthFallback = true;
                         }
-                        try { bgMusic.pause(); } catch (_) { /* noop */ }
-                        useSynthFallback = true;
                     }
-                }
-                if (useSynthFallback) {
-                    const ok = startStormSynth();
-                    if (ok) {
-                        updateMusicUI(true);
-                        musicStarted = true;
-                        removeAutoPlayListeners();
-                        return true;
+
+                    if (useSynthFallback) {
+                        const ok = await startStormSynth();
+                        if (ok) {
+                            updateMusicUI(true);
+                            musicStarted = true;
+                            removeAutoPlayListeners();
+                            return true;
+                        }
                     }
+                    return false;
+                } finally {
+                    isAttemptingPlay = false;
                 }
-                return false;
             }
 
             function toggleMusic(e) {
                 if (e) e.stopPropagation();
                 if (isPlaying) {
+                    musicStarted = true;
+                    removeAutoPlayListeners();
                     if (bgMusic) bgMusic.pause();
                     stopStormSynth();
                     updateMusicUI(false);
                 } else {
                     musicStarted = true;
                     removeAutoPlayListeners();
-                    playAudioStream();
+                    playAudioStream(true);
                 }
             }
 
             musicControl.addEventListener('click', toggleMusic);
 
-            function autoStartOnGesture() {
-                if (!musicStarted && !isPlaying) {
-                    playAudioStream();
-                }
+            const MOVE_EVENTS = ['mousemove', 'pointermove', 'mouseover', 'mouseenter', 'touchmove', 'wheel', 'scroll'];
+            const DIRECT_EVENTS = ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'keydown', 'click'];
+
+            function autoStartOnMove() {
+                if (musicStarted || isPlaying || isAttemptingPlay) return;
+                const now = performance.now();
+                if (now - lastMoveAttemptAt < 320) return;
+                lastMoveAttemptAt = now;
+                playAudioStream(false);
+            }
+
+            function autoStartOnDirect() {
+                if (musicStarted || isPlaying) return;
+                playAudioStream(true);
             }
 
             function removeAutoPlayListeners() {
-                document.removeEventListener('click', autoStartOnGesture);
-                document.removeEventListener('keydown', autoStartOnGesture);
-                document.removeEventListener('touchstart', autoStartOnGesture);
+                MOVE_EVENTS.forEach((evt) => {
+                    document.removeEventListener(evt, autoStartOnMove);
+                    window.removeEventListener(evt, autoStartOnMove);
+                });
+                DIRECT_EVENTS.forEach((evt) => {
+                    document.removeEventListener(evt, autoStartOnDirect);
+                });
+                window.removeEventListener('focus', autoStartOnMove);
+                document.removeEventListener('WeixinJSBridgeReady', autoStartOnDirect);
             }
 
-            document.addEventListener('click', autoStartOnGesture);
-            document.addEventListener('keydown', autoStartOnGesture);
-            document.addEventListener('touchstart', autoStartOnGesture, { passive: true });
+            MOVE_EVENTS.forEach((evt) => {
+                document.addEventListener(evt, autoStartOnMove, { passive: true });
+                window.addEventListener(evt, autoStartOnMove, { passive: true });
+            });
+            DIRECT_EVENTS.forEach((evt) => {
+                document.addEventListener(evt, autoStartOnDirect, { passive: true });
+            });
+            window.addEventListener('focus', autoStartOnMove, { passive: true });
+            document.addEventListener('WeixinJSBridgeReady', autoStartOnDirect, false);
+
+            // 页面就绪后立即尝试自动播放（与旧版一致）
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    if (!musicStarted && !isPlaying) {
+                        playAudioStream(false);
+                    }
+                }, 300);
+            });
         })();
     </script>
 </body>
